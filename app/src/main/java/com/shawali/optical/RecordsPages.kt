@@ -139,3 +139,29 @@ internal fun AttendancePage(signedIn: Boolean) {
         if (notice.isNotBlank()) Text(notice, color = Color(0xFF98763A), fontSize = 12.sp)
     }
 }
+
+@Composable
+internal fun EncyclopediaPage() {
+    val topics = listOf(
+        "Refractive errors" to "Myopia, hyperopia and astigmatism affect how light focuses on the retina. A comprehensive refraction helps determine the prescription.",
+        "Dry eye" to "Dry eye may cause burning, irritation or fluctuating vision. Assessment should consider symptoms, tear film and eyelid health.",
+        "Contact lens safety" to "Wash and dry hands before handling lenses. Never sleep in lenses unless specifically prescribed, and never expose lenses to tap water.",
+        "Red flags" to "Sudden vision loss, severe eye pain, new flashes with a curtain-like shadow, or chemical injury require urgent eye-care assessment.",
+        "Children's vision" to "Children may not recognize blurred vision. Squinting, sitting close to screens, headaches or school difficulties can warrant a professional eye examination."
+    )
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Text("Eye Encyclopedia", color = Color(0xFF24231F), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text("Quick educational reference for the optical team.", color = Color(0xFF827F77), fontSize = 13.sp)
+        }
+        items(topics) { topic ->
+            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEAE6DD)), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(topic.first, color = Color(0xFF98763A), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(topic.second, color = Color(0xFF24231F), fontSize = 13.sp)
+                }
+            }
+        }
+        item { Text("Educational content only; it does not replace clinical examination or professional judgment.", color = Color(0xFF827F77), fontSize = 11.sp) }
+    }
+}
