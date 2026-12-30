@@ -266,17 +266,19 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
 
 @Composable
 private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(color = Color(0xFFF5F0E5), shape = RoundedCornerShape(12.dp)) {
-                Icon(icon, contentDescription = null, tint = GoldDark, modifier = Modifier.padding(11.dp).size(24.dp))
+    Surface(onClick = onClick, color = White, shape = RoundedCornerShape(19.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8E0D0)), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(color = Color(0xFFF4EBDD), shape = RoundedCornerShape(15.dp)) {
+                Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.padding(13.dp).size(27.dp))
             }
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(subtitle, color = Muted, fontSize = 12.sp)
+                Text(subtitle, color = Muted, fontSize = 11.sp)
             }
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = GoldDark)
+            Surface(color = Color(0xFFFAF7F0), shape = RoundedCornerShape(50)) {
+                Icon(Icons.Default.ChevronLeft, contentDescription = "فتح القسم", tint = GoldDark, modifier = Modifier.padding(7.dp).size(18.dp))
+            }
         }
     }
 }
