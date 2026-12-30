@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function hasProfile() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function manager() {
+      return hasProfile() && role() == "manager";
+    }
+    function staff() {
+      return hasProfile() && (role() == "manager" || role() == "employee");
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || manager());
+      // Role profiles must be provisioned by an administrator, not self-assigned by clients.
+      allow create, update, delete: if false;
+    }
+
+    match /employees/{employeeId} {
+      allow read, write: if manager();
+    }
+
+    match /sales/{saleId} {
+      allow read, create: if staff();
+      allow update, delete: if manager();
+    }
+
+    match /eye_exams/{examId} {
+      allow read, create: if staff();
+      allow update, delete: if manager();
+    }
+
+    match /attendance/{attendanceId} {
+      allow create: if staff() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.type in ["clock_in", "clock_out"];
+      allow read: if staff() &&
+        (resource.data.userId == request.auth.uid || manager());
+      allow update, delete: if manager();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
