@@ -27,12 +27,24 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
     var notice by remember(collection) { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
 
-    DisposableEffect(collection) {
-        val registration: ListenerRegistration = db.collection(collection).limit(60).addSnapshotListener { snapshot, error ->
-            if (error != null) notice = error.localizedMessage ?: "Unable to load records."
-            else records = snapshot?.documents?.map { doc -> (doc.data ?: emptyMap()) + ("_id" to doc.id) } ?: emptyList()
+    val canReadRecords = signedIn && (!managerOnly || isManager)
+    DisposableEffect(collection, canReadRecords) {
+        if (!canReadRecords) {
+            records = emptyList()
+            onDispose { }
+        } else {
+            val registration: ListenerRegistration = db.collection(collection).limit(60).addSnapshotListener { snapshot, error ->
+                if (error != null) notice = error.localizedMessage ?: "Unable to load records."
+                else {
+                    records = snapshot?.documents
+                        ?.map { doc -> (doc.data ?: emptyMap()) + ("_id" to doc.id) }
+                        ?.sortedByDescending { (it["createdAt"] as? Number)?.toLong() ?: 0L }
+                        ?: emptyList()
+                    notice = ""
+                }
+            }
+            onDispose { registration.remove() }
         }
-        onDispose { registration.remove() }
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp)) {
@@ -103,14 +115,22 @@ internal fun AttendancePage(signedIn: Boolean) {
     var clockedBranch by remember { mutableStateOf("") }
     val branches = listOf("Jalal Street", "University College Street", "Al-Nass Roundabout")
 
-    DisposableEffect(user?.uid) {
-        if (user == null) onDispose { }
-        else {
-            val registration = db.collection("attendance").whereEqualTo("userId", user.uid).limit(30).addSnapshotListener { snapshot, _ ->
-                val latest = snapshot?.documents?.maxByOrNull { it.getLong("timestamp") ?: 0L }
-                status = when (latest?.getString("type")) { "clock_in" -> "Clocked in"; "clock_out" -> "Clocked out"; else -> "Not clocked in" }
-                clockedBranch = if (latest?.getString("type") == "clock_in") latest.getString("branch").orEmpty() else ""
-                if (clockedBranch.isNotBlank()) branch = clockedBranch
+    DisposableEffect(user?.uid, signedIn) {
+        if (user == null || !signedIn) {
+            status = "Not clocked in"
+            clockedBranch = ""
+            onDispose { }
+        } else {
+            val registration = db.collection("attendance").whereEqualTo("userId", user.uid).limit(100).addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    notice = error.localizedMessage ?: "Unable to load attendance."
+                } else {
+                    val latest = snapshot?.documents?.maxByOrNull { it.getLong("timestamp") ?: 0L }
+                    status = when (latest?.getString("type")) { "clock_in" -> "Clocked in"; "clock_out" -> "Clocked out"; else -> "Not clocked in" }
+                    clockedBranch = if (latest?.getString("type") == "clock_in") latest.getString("branch").orEmpty() else ""
+                    if (clockedBranch.isNotBlank()) branch = clockedBranch
+                    notice = ""
+                }
             }
             onDispose { registration.remove() }
         }
