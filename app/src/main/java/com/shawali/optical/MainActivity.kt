@@ -271,6 +271,19 @@ private fun PlaceholderPage(title: String, description: String, icon: androidx.c
 }
 
 @Composable
+private fun ChoiceField(label: String, value: String, options: List<String>, onSelect: (String) -> Unit) {
+    var expanded by remember(label) { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (value.isBlank()) label else "$label: $value")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 340.dp)) {
+            options.forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { onSelect(option); expanded = false }) }
+        }
+    }
+}
+
+@Composable
 private fun LensConverterPage() {
     var rSph by remember { mutableStateOf("") }
     var rCyl by remember { mutableStateOf("") }
@@ -307,13 +320,15 @@ private fun LensConverterPage() {
             OutlinedTextField(value = vertex, onValueChange = { vertex = it }, label = { Text("المسافة بين العدسة والعين (مم)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         }
         item { Text("العين اليمنى (OD)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-        item { OutlinedTextField(value = rSph, onValueChange = { rSph = it }, label = { Text("القوة الكروية SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = rCyl, onValueChange = { rCyl = it }, label = { Text("الاستجماتيزم CYL (D)، أدخل 0 إن لم يوجد") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = rAxis, onValueChange = { rAxis = it }, label = { Text("المحور (درجة)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { ChoiceField("قصر النظر (سالب) SPH", rSph.takeIf { it.startsWith("-") }.orEmpty(), myopiaOptions(), { rSph = it }) }
+        item { ChoiceField("طول النظر (موجب) SPH", rSph.takeIf { it.startsWith("+") }.orEmpty(), hyperopiaOptions(), { rSph = it }) }
+        item { ChoiceField("الاستجماتيزم CYL", rCyl, cylinderOptions(), { rCyl = it }) }
+        item { ChoiceField("المحور AXIS", rAxis, axisOptions(), { rAxis = it }) }
         item { Text("العين اليسرى (OS)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-        item { OutlinedTextField(value = lSph, onValueChange = { lSph = it }, label = { Text("القوة الكروية SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = lCyl, onValueChange = { lCyl = it }, label = { Text("الاستجماتيزم CYL (D)، أدخل 0 إن لم يوجد") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = lAxis, onValueChange = { lAxis = it }, label = { Text("المحور (درجة)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { ChoiceField("قصر النظر (سالب) SPH", lSph.takeIf { it.startsWith("-") }.orEmpty(), myopiaOptions(), { lSph = it }) }
+        item { ChoiceField("طول النظر (موجب) SPH", lSph.takeIf { it.startsWith("+") }.orEmpty(), hyperopiaOptions(), { lSph = it }) }
+        item { ChoiceField("الاستجماتيزم CYL", lCyl, cylinderOptions(), { lCyl = it }) }
+        item { ChoiceField("المحور AXIS", lAxis, axisOptions(), { lAxis = it }) }
         item {
             Button(onClick = {
                 val rs = parse(rSph); val rc = parse(rCyl); val ra = parse(rAxis)
@@ -323,7 +338,7 @@ private fun LensConverterPage() {
                     require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "أكمل جميع الحقول بأرقام صحيحة. أدخل 0 إذا لم يوجد استجماتيزم." }
                     require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
                     require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
-                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nLEFT EYE: " + convert(ls, lc, la, vd)
+                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nالعين اليسرى: " + convert(ls, lc, la, vd)
                 } catch (e: IllegalArgumentException) { e.message ?: "تحقق من القيم المدخلة." }
             }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
