@@ -360,8 +360,7 @@ private fun LensConverterPage() {
                     require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "أكمل جميع الحقول بأرقام صحيحة. أدخل 0 إذا لم يوجد استجماتيزم." }
                     require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
                     require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
-                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\
-العين اليسرى: " + convert(ls, lc, la, vd)
+                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\nالعين اليسرى: " + convert(ls, lc, la, vd)
                 } catch (e: IllegalArgumentException) { e.message ?: "تحقق من القيم المدخلة." }
             }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
@@ -389,7 +388,6 @@ private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: Strin
     }
 }
 
-@Composable
 @Composable
 private fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Unit, onBack: () -> Unit) {
     val branches = listOf("شارع الجلال", "شارع الكلية الجامعية", "دوار النص", "كل الفروع")
