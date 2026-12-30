@@ -71,12 +71,12 @@ fun ShawaliApp() {
                 } else {
                     when (page) {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
-                        AppPage.Sales -> PlaceholderPage("Sales", "Record sales and review transactions.", Icons.Default.PointOfSale)
-                        AppPage.Exams -> PlaceholderPage("Eye Exams", "Manage prescriptions: SPH, CYL, AXIS and PD.", Icons.Default.Visibility)
-                        AppPage.Staff -> PlaceholderPage("Employees", "Employee profiles and access permissions.", Icons.Default.Groups)
-                        AppPage.Attendance -> PlaceholderPage("Attendance", "Record clock-in and clock-out from inside the store.", Icons.Default.Schedule)
+                        AppPage.Sales -> RecordsPage("Sales", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Exams -> RecordsPage("Eye Exams", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightEye", "Right eye prescription (SPH / CYL / AXIS)"), ModuleField("leftEye", "Left eye prescription (SPH / CYL / AXIS)"), ModuleField("pd", "PD"), ModuleField("notes", "Clinical notes")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Staff -> RecordsPage("Employees", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
-                        AppPage.Encyclopedia -> PlaceholderPage("Eye Encyclopedia", "Educational information about vision and eye conditions.", Icons.Default.MenuBook)
+                        AppPage.Encyclopedia -> EncyclopediaPage()
                     }
                 }
             }
