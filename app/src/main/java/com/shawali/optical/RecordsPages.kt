@@ -20,7 +20,7 @@ import java.util.Locale
 internal data class ModuleField(val key: String, val label: String, val required: Boolean = true, val options: List<String> = emptyList())
 
 @Composable
-internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "حفظ السجل", signedIn: Boolean, managerOnly: Boolean = false, isManager: Boolean = false) {
+internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "حفظ السجل", signedIn: Boolean, managerOnly: Boolean = false, isManager: Boolean = false, branch: String = "شارع الجلال") {
     val db = remember { FirebaseFirestore.getInstance() }
     val values = remember(collection) { mutableStateMapOf<String, String>() }
     var records by remember(collection) { mutableStateOf(listOf<Map<String, Any>>()) }
@@ -28,7 +28,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
     var saving by remember { mutableStateOf(false) }
 
     val canReadRecords = signedIn && (!managerOnly || isManager)
-    DisposableEffect(collection, canReadRecords) {
+    DisposableEffect(collection, canReadRecords, branch) {
         if (!canReadRecords) {
             records = emptyList()
             onDispose { }
@@ -38,6 +38,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                 else {
                     records = snapshot?.documents
                         ?.map { doc -> (doc.data ?: emptyMap()) + ("_id" to doc.id) }
+                        ?.filter { branch == "كل الفروع" || it["branch"] == branch || (it["branch"] == null && branch == "شارع الجلال") }
                         ?.sortedByDescending { (it["createdAt"] as? Number)?.toLong() ?: 0L }
                         ?: emptyList()
                     notice = ""
@@ -82,10 +83,10 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                         }
                         Button(onClick = {
                             val missing = fields.firstOrNull { it.required && values[it.key].isNullOrBlank() }
-                            if (missing != null) notice = "يرجى إدخال ${missing.label}."
+                            if (branch == "كل الفروع") notice = "اختر فرعاً محدداً قبل حفظ السجل."\n                            else if (missing != null) notice = "يرجى إدخال ${missing.label}."
                             else {
                                 saving = true
-                                val data = mutableMapOf<String, Any>("createdAt" to System.currentTimeMillis(), "createdBy" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "staff"))
+                                val data = mutableMapOf<String, Any>("createdAt" to System.currentTimeMillis(), "createdBy" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "staff"), "branch" to branch)
                                 fields.forEach { data[it.key] = values[it.key].orEmpty().trim() }
                                 db.collection(collection).add(data).addOnCompleteListener { task ->
                                     saving = false
@@ -106,6 +107,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
         else items(records) { record ->
             Surface(color = Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEAE6DD)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("الفرع: ${record["branch"]?.toString() ?: "شارع الجلال"}", color = Color(0xFF98763A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     fields.forEach { field ->
                         val value = record[field.key]?.toString().orEmpty()
                         if (value.isNotBlank()) Text("${field.label}: $value", color = Color(0xFF24231F), fontSize = 13.sp)
