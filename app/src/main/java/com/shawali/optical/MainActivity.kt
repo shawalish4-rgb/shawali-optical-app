@@ -111,7 +111,8 @@ fun ShawaliApp() {
                         AppPage.Expenses -> RecordsPage("المصروفات", "expenses", listOf(ModuleField("description", "بيان المصروف"), ModuleField("category", "نوع المصروف", options = listOf("إيجار", "كهرباء ومياه", "مشتريات", "صيانة", "نقل", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("date", "التاريخ"), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Payroll -> RecordsPage("الرواتب", "payroll", listOf(ModuleField("employee", "اسم الموظف"), ModuleField("month", "الشهر"), ModuleField("salary", "الراتب المستحق"), ModuleField("paid", "المبلغ المدفوع"), ModuleField("remaining", "المتبقي"), ModuleField("paymentDate", "تاريخ الدفع", false), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Lens -> LensConverterPage()
-                        AppPage.Encyclopedia -> EncyclopediaPage()\n                        AppPage.Settings -> SettingsPage(selectedBranch = selectedBranch, onBranchChange = { selectedBranch = it }, onBack = { page = AppPage.Dashboard })
+                        AppPage.Encyclopedia -> EncyclopediaPage()
+                        AppPage.Settings -> SettingsPage(selectedBranch = selectedBranch, onBranchChange = { selectedBranch = it }, onBack = { page = AppPage.Dashboard })
                     }
                 }
             }
@@ -138,7 +139,8 @@ private fun BranchPicker(selected: String, onSelect: (String) -> Unit, signedIn:
 @Composable
 private fun Header(email: String, onLogin: () -> Unit, onSettings: () -> Unit, onBack: () -> Unit, showBack: Boolean, onLogout: () -> Unit) {
     Surface(color = White, shadowElevation = 2.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {\n            if (showBack) { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = GoldDark) } }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (showBack) { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = GoldDark) } }
             Column(Modifier.weight(1f)) {
                 Text("SHAWALI", color = GoldDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("OPTICAL", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
@@ -237,7 +239,8 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         item { FeatureCard("المصروفات", "تسجيل ومتابعة مصروفات المركز", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
         item { FeatureCard("الرواتب", "مستحقات الموظفين والمدفوعات", Icons.Default.Payments) { onSelect(AppPage.Payroll) } }
         item { FeatureCard("تحويل مقاس النظارة إلى عدسات لاصقة", "تحويل قوة وصفة النظارة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
-        item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }\n        item { FeatureCard("الإعدادات", "إعدادات الفروع والحساب والتطبيق", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
+        item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
+        item { FeatureCard("الإعدادات", "إعدادات الفروع والحساب والتطبيق", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
         if (!signedIn) item {
             Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("سجّل الدخول بحساب الموظف لتفعيل الخصائص المحمية.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
@@ -357,7 +360,8 @@ private fun LensConverterPage() {
                     require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "أكمل جميع الحقول بأرقام صحيحة. أدخل 0 إذا لم يوجد استجماتيزم." }
                     require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
                     require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
-                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nالعين اليسرى: " + convert(ls, lc, la, vd)
+                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\
+العين اليسرى: " + convert(ls, lc, la, vd)
                 } catch (e: IllegalArgumentException) { e.message ?: "تحقق من القيم المدخلة." }
             }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
@@ -386,7 +390,30 @@ private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: Strin
 }
 
 @Composable
-@Composable\nprivate fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Unit, onBack: () -> Unit) {\n    val branches = listOf("شارع الجلال", "شارع الكلية الجامعية", "دوار النص", "كل الفروع")\n    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp)) {\n        item { Text("الإعدادات", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold); Text("تحكم بمساحة عمل شوالي للبصريات", color = Muted, fontSize = 13.sp) }\n        item { Text("إعدادات الفرع", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }\n        item { branches.forEach { branch -> Surface(onClick = { onBranchChange(branch) }, color = White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedBranch == branch) Gold else Line), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Store, contentDescription = null, tint = GoldDark); Spacer(Modifier.width(12.dp)); Text(branch, color = Ink, modifier = Modifier.weight(1f)); if (selectedBranch == branch) Icon(Icons.Default.CheckCircle, contentDescription = "محدد", tint = GoldDark) else Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Muted) } } } }\n        item { Text("المظهر", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }\n        item { SettingsInfoRow(Icons.Default.Palette, "هوية التطبيق", "أبيض عاجي وذهبي فاخر") }\n        item { SettingsInfoRow(Icons.Default.Language, "لغة التطبيق", "العربية") }\n        item { Text("معلومات التطبيق", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }\n        item { SettingsInfoRow(Icons.Default.Business, "اسم المركز", "SHAWALI OPTICAL") }\n        item { SettingsInfoRow(Icons.Default.Security, "الوصول", "حسابات الموظفين المسجلة") }\n        item { OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.ArrowForward, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("العودة للرئيسية") } }\n    }\n}\n\n@Composable\nprivate fun SettingsInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, value: String) {\n    Surface(color = White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) { Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, contentDescription = null, tint = GoldDark); Spacer(Modifier.width(12.dp)); Column { Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp); Text(value, color = Muted, fontSize = 12.sp) } } }\n}\n\n@Composable\nprivate fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
+@Composable
+private fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Unit, onBack: () -> Unit) {
+    val branches = listOf("شارع الجلال", "شارع الكلية الجامعية", "دوار النص", "كل الفروع")
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp)) {
+        item { Text("الإعدادات", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold); Text("تحكم بمساحة عمل شوالي للبصريات", color = Muted, fontSize = 13.sp) }
+        item { Text("إعدادات الفرع", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+        item { branches.forEach { branch -> Surface(onClick = { onBranchChange(branch) }, color = White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (selectedBranch == branch) Gold else Line), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Store, contentDescription = null, tint = GoldDark); Spacer(Modifier.width(12.dp)); Text(branch, color = Ink, modifier = Modifier.weight(1f)); if (selectedBranch == branch) Icon(Icons.Default.CheckCircle, contentDescription = "محدد", tint = GoldDark) else Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Muted) } } } }
+        item { Text("المظهر", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+        item { SettingsInfoRow(Icons.Default.Palette, "هوية التطبيق", "أبيض عاجي وذهبي فاخر") }
+        item { SettingsInfoRow(Icons.Default.Language, "لغة التطبيق", "العربية") }
+        item { Text("معلومات التطبيق", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+        item { SettingsInfoRow(Icons.Default.Business, "اسم المركز", "SHAWALI OPTICAL") }
+        item { SettingsInfoRow(Icons.Default.Security, "الوصول", "حسابات الموظفين المسجلة") }
+        item { OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.ArrowForward, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("العودة للرئيسية") } }
+    }
+}
+
+@Composable
+private fun SettingsInfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, value: String) {
+    Surface(color = White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) { Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, contentDescription = null, tint = GoldDark); Spacer(Modifier.width(12.dp)); Column { Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp); Text(value, color = Muted, fontSize = 12.sp) } } }
+}
+
+@Composable
+private fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
     NavigationBar(containerColor = White, contentColor = GoldDark) {
         val items = listOf(AppPage.Dashboard, AppPage.Clients, AppPage.Sales, AppPage.Exams, AppPage.Settings)
         items.forEach { item ->
