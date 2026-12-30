@@ -41,17 +41,17 @@ class MainActivity : ComponentActivity() {
 }
 
 
-private fun prescriptionSphereOptions(): List<String> = buildList {
-    add("0.00")
-    for (i in 1..80) { val v = String.format(java.util.Locale.US, "%.2f", i * 0.25); add("-$v"); add("+$v") }
-}
+private fun myopiaOptions(): List<String> = (1..80).map { "-"+String.format(java.util.Locale.US, "%.2f", it * 0.25) }
+private fun hyperopiaOptions(): List<String> = (1..80).map { "+"+String.format(java.util.Locale.US, "%.2f", it * 0.25) }
+private fun cylinderOptions(): List<String> = listOf("0.00") + (1..48).map { "-"+String.format(java.util.Locale.US, "%.2f", it * 0.25) }
+private fun axisOptions(): List<String> = (0..180).map { it.toString() }
 private fun prescriptionCylinderOptions(): List<String> = buildList {
     add("0.00")
     for (i in 1..48) { val v = String.format(java.util.Locale.US, "%.2f", i * 0.25); add("-$v") }
 }
 
 private enum class AppPage(val title: String) {
-    Dashboard("الرئيسية"), Clients("العملاء"), Sales("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), Attendance("الحضور والانصراف"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون")
+    Dashboard("الرئيسية"), Clients("العملاء"), Sales("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), Attendance("الحضور والانصراف"), Inventory("المخزون"), Expenses("المصروفات"), Payroll("الرواتب"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون")
 }
 
 @Composable
@@ -102,9 +102,12 @@ fun ShawaliApp() {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
                         AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "الاسم الكامل للعميل"), ModuleField("phone", "رقم الهاتف"), ModuleField("email", "البريد الإلكتروني", false), ModuleField("dateOfBirth", "تاريخ الميلاد", false), ModuleField("notes", "ملاحظات العميل", false)), signedIn = signedInEmail.isNotBlank())
                         AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "اسم العميل"), ModuleField("item", "المنتج / الخدمة"), ModuleField("rightPrescription", "مقاس العين اليمنى"), ModuleField("leftPrescription", "مقاس العين اليسرى"), ModuleField("lensType", "نوع عدسات النظارة", options = listOf("عدسات عادية", "مضادة للانعكاس", "بلو كت", "فوتوكروميك", "متعددة البؤر", "تدرجية", "بولي كربونيت", "رفيعة عالية الانكسار", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("paymentMethod", "طريقة الدفع")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightSph", "قوة العين اليمنى SPH", options = prescriptionSphereOptions()), ModuleField("rightCyl", "استجماتيزم العين اليمنى CYL", false, prescriptionCylinderOptions()), ModuleField("rightAxis", "محور العين اليمنى AXIS", false), ModuleField("leftSph", "قوة العين اليسرى SPH", options = prescriptionSphereOptions()), ModuleField("leftCyl", "استجماتيزم العين اليسرى CYL", false, prescriptionCylinderOptions()), ModuleField("leftAxis", "محور العين اليسرى AXIS", false), ModuleField("add", "إضافة ADD", false), ModuleField("pd", "المسافة بين الحدقتين PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightMyopia", "قصر النظر للعين اليمنى (سالب)", false, myopiaOptions()), ModuleField("rightHyperopia", "طول النظر للعين اليمنى (موجب)", false, hyperopiaOptions()), ModuleField("rightCyl", "استجماتيزم العين اليمنى CYL", false, cylinderOptions()), ModuleField("rightAxis", "محور العين اليمنى AXIS", false, axisOptions()), ModuleField("leftMyopia", "قصر النظر للعين اليسرى (سالب)", false, myopiaOptions()), ModuleField("leftHyperopia", "طول النظر للعين اليسرى (موجب)", false, hyperopiaOptions()), ModuleField("leftCyl", "استجماتيزم العين اليسرى CYL", false, cylinderOptions()), ModuleField("leftAxis", "محور العين اليسرى AXIS", false, axisOptions()), ModuleField("add", "إضافة ADD", false), ModuleField("pd", "المسافة بين الحدقتين PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank())
                         AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "اسم الموظف"), ModuleField("email", "البريد الإلكتروني للموظف"), ModuleField("role", "الصلاحية (مدير / موظف)"), ModuleField("phone", "رقم الهاتف")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
                         AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
+                        AppPage.Inventory -> RecordsPage("المخزون", "inventory", listOf(ModuleField("product", "اسم المنتج"), ModuleField("category", "التصنيف", options = listOf("إطارات", "عدسات نظارات", "عدسات لاصقة", "محاليل", "إكسسوارات", "أخرى")), ModuleField("quantity", "الكمية"), ModuleField("purchasePrice", "سعر الشراء"), ModuleField("salePrice", "سعر البيع"), ModuleField("minimumQuantity", "حد التنبيه عند النقص")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
+                        AppPage.Expenses -> RecordsPage("المصروفات", "expenses", listOf(ModuleField("description", "بيان المصروف"), ModuleField("category", "نوع المصروف", options = listOf("إيجار", "كهرباء ومياه", "مشتريات", "صيانة", "نقل", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("date", "التاريخ"), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
+                        AppPage.Payroll -> RecordsPage("الرواتب", "payroll", listOf(ModuleField("employee", "اسم الموظف"), ModuleField("month", "الشهر"), ModuleField("salary", "الراتب المستحق"), ModuleField("paid", "المبلغ المدفوع"), ModuleField("remaining", "المتبقي"), ModuleField("paymentDate", "تاريخ الدفع", false), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
                     }
@@ -211,6 +214,9 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
         item { FeatureCard("فحوصات النظر", "الوصفات وسجلات الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
         item { FeatureCard("الموظفون", "ملفات الموظفين والصلاحيات", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
         item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
+        item { FeatureCard("المخزون", "إدارة المنتجات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
+        item { FeatureCard("المصروفات", "تسجيل ومتابعة مصروفات المركز", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
+        item { FeatureCard("الرواتب", "مستحقات الموظفين والمدفوعات", Icons.Default.Payments) { onSelect(AppPage.Payroll) } }
         item { FeatureCard("تحويل مقاس النظارة إلى عدسات لاصقة", "تحويل قوة وصفة النظارة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
         item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
         if (!signedIn) item {
