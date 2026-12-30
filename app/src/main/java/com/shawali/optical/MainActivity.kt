@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.FirebaseFirestore
 
 private val Gold = Color(0xFFC5A15A)
 private val GoldDark = Color(0xFF98763A)
@@ -48,7 +50,21 @@ fun ShawaliApp() {
     var password by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     var signedInEmail by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser?.email.orEmpty()) }
+    var role by remember { mutableStateOf("pending") }
     val auth = remember { FirebaseAuth.getInstance() }
+    DisposableEffect(auth.currentUser?.uid) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            role = "pending"
+            onDispose { }
+        } else {
+            val registration: ListenerRegistration = FirebaseFirestore.getInstance().collection("users").document(uid)
+                .addSnapshotListener { snapshot, _ ->
+                    role = snapshot?.getString("role")?.lowercase() ?: "pending"
+                }
+            onDispose { registration.remove() }
+        }
+    }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = GoldDark, background = Paper, surface = White)) {
         Column(Modifier.fillMaxSize().background(Paper)) {
@@ -73,7 +89,7 @@ fun ShawaliApp() {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
                         AppPage.Sales -> RecordsPage("Sales", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
                         AppPage.Exams -> RecordsPage("Eye Exams", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightEye", "Right eye prescription (SPH / CYL / AXIS)"), ModuleField("leftEye", "Left eye prescription (SPH / CYL / AXIS)"), ModuleField("pd", "PD"), ModuleField("notes", "Clinical notes")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Staff -> RecordsPage("Employees", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Staff -> RecordsPage("Employees", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
                         AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
