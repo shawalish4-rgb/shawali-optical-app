@@ -34,12 +34,12 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
             records = emptyList()
             onDispose { }
         } else {
-            val registration: ListenerRegistration = db.collection(collection).limit(300).addSnapshotListener { snapshot, error ->
+            val registration: ListenerRegistration = (if (branch == "كل الفروع") db.collection(collection) else db.collection(collection).whereEqualTo("branch", branch)).limit(300).addSnapshotListener { snapshot, error ->
                 if (error != null) notice = error.localizedMessage ?: "تعذر تحميل السجلات."
                 else {
                     records = snapshot?.documents
                         ?.map { doc -> (doc.data ?: emptyMap()) + ("_id" to doc.id) }
-                        ?.filter { branch == "كل الفروع" || it["branch"] == branch || (it["branch"] == null && branch == "شارع الجلال") }
+                        
                         ?.sortedByDescending { (it["createdAt"] as? Number)?.toLong() ?: 0L }
                         ?: emptyList()
                     notice = ""
