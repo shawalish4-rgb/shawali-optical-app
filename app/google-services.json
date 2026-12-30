@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "274582558027",
+    "project_id": "shawali-optical-29509",
+    "storage_bucket": "shawali-optical-29509.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:274582558027:android:9f71023e1d20c4c1eb44ce",
+        "android_client_info": {
+          "package_name": "com.shawali.optical"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjVMXjPkrtKwA8NePiJPiAi0anuVGcXsc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

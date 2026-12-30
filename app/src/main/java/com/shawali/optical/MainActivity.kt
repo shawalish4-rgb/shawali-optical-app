@@ -1,0 +1,223 @@
+package com.shawali.optical
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+
+private val Gold = Color(0xFFC5A15A)
+private val GoldDark = Color(0xFF98763A)
+private val Paper = Color(0xFFFAF9F6)
+private val White = Color.White
+private val Ink = Color(0xFF24231F)
+private val Muted = Color(0xFF827F77)
+private val Line = Color(0xFFEAE6DD)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        FirebaseApp.initializeApp(this)
+        setContent { ShawaliApp() }
+    }
+}
+
+private enum class AppPage(val title: String) {
+    Dashboard("Dashboard"), Sales("Sales"), Exams("Eye Exams"), Staff("Employees"), Attendance("Attendance"), Lens("Lens Converter"), Encyclopedia("Eye Encyclopedia")
+}
+
+@Composable
+fun ShawaliApp() {
+    var page by remember { mutableStateOf(AppPage.Dashboard) }
+    var showLogin by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf("") }
+    var signedInEmail by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser?.email.orEmpty()) }
+    val auth = remember { FirebaseAuth.getInstance() }
+
+    MaterialTheme(colorScheme = lightColorScheme(primary = GoldDark, background = Paper, surface = White)) {
+        Column(Modifier.fillMaxSize().background(Paper)) {
+            Header(signedInEmail, onLogin = { showLogin = true }, onLogout = {
+                auth.signOut(); signedInEmail = ""; notice = "You have signed out."
+            })
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (showLogin) {
+                    LoginPanel(email, { email = it }, password, { password = it }, notice, {
+                        if (email.isBlank() || password.isBlank()) notice = "Enter your email and password."
+                        else auth.signInWithEmailAndPassword(email.trim(), password)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    signedInEmail = auth.currentUser?.email.orEmpty()
+                                    notice = "Signed in successfully."
+                                    showLogin = false
+                                } else notice = task.exception?.localizedMessage ?: "Sign-in failed."
+                            }
+                    }, onBack = { showLogin = false })
+                } else {
+                    when (page) {
+                        AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
+                        AppPage.Sales -> PlaceholderPage("Sales", "Record sales and review transactions.", Icons.Default.PointOfSale)
+                        AppPage.Exams -> PlaceholderPage("Eye Exams", "Manage prescriptions: SPH, CYL, AXIS and PD.", Icons.Default.Visibility)
+                        AppPage.Staff -> PlaceholderPage("Employees", "Employee profiles and access permissions.", Icons.Default.Groups)
+                        AppPage.Attendance -> PlaceholderPage("Attendance", "Record clock-in and clock-out from inside the store.", Icons.Default.Schedule)
+                        AppPage.Lens -> LensConverterPage()
+                        AppPage.Encyclopedia -> PlaceholderPage("Eye Encyclopedia", "Educational information about vision and eye conditions.", Icons.Default.MenuBook)
+                    }
+                }
+            }
+            if (!showLogin) BottomNav(page = page, onSelect = { page = it })
+        }
+    }
+}
+
+@Composable
+private fun Header(email: String, onLogin: () -> Unit, onLogout: () -> Unit) {
+    Surface(color = White, shadowElevation = 2.dp) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("SHAWALI", color = GoldDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                Text("OPTICAL", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+            }
+            if (email.isBlank()) {
+                TextButton(onClick = onLogin) { Text("STAFF LOGIN", color = GoldDark, fontWeight = FontWeight.Bold) }
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(email, color = Ink, fontSize = 11.sp)
+                    TextButton(onClick = onLogout, contentPadding = PaddingValues(0.dp)) { Text("Sign out", color = GoldDark, fontSize = 12.sp) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 18.dp)) {
+        item {
+            Text("Welcome back", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("Shawali Optical Management", color = Muted, fontSize = 14.sp)
+        }
+        item {
+            Surface(color = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp)) {
+                    Text("MANAGEMENT OVERVIEW", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.height(7.dp))
+                    Text("Your store.\nBeautifully managed.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(7.dp))
+                    Text("Sales  •  Eye exams  •  Team  •  Attendance", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+                }
+            }
+        }
+        item { Text("WORKSPACE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+        item { FeatureCard("Sales", "Register sales and track transactions", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
+        item { FeatureCard("Eye Exams", "Prescriptions and examination records", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
+        item { FeatureCard("Employees", "Staff profiles and permissions", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
+        item { FeatureCard("Attendance", "Clock-in and clock-out in store", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
+        item { FeatureCard("Spectacle to Contact Lens", "Convert prescription power", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
+        item { FeatureCard("Eye Encyclopedia", "Vision and eye-care reference", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
+        if (!signedIn) item {
+            Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("Sign in with your Firebase staff account to enable protected staff features.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(color = Color(0xFFF5F0E5), shape = RoundedCornerShape(12.dp)) {
+                Icon(icon, contentDescription = null, tint = GoldDark, modifier = Modifier.padding(11.dp).size(24.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(subtitle, color = Muted, fontSize = 12.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = GoldDark)
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderPage(title: String, description: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(title, color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Surface(color = White, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.Start) {
+                Icon(icon, contentDescription = null, tint = GoldDark, modifier = Modifier.size(34.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(description, color = Ink, fontSize = 15.sp)
+                Spacer(Modifier.height(10.dp))
+                Text("Module setup in progress", color = GoldDark, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LensConverterPage() {
+    var sphere by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Spectacle to Contact Lens", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Enter the spectacle spherical power (SPH).", color = Muted, fontSize = 13.sp)
+        OutlinedTextField(value = sphere, onValueChange = { sphere = it }, label = { Text("Spectacle SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = {
+            val power = sphere.trim().replace(',', '.').toDoubleOrNull()
+            result = if (power == null) "Enter a valid spherical power." else if (kotlin.math.abs(power) < 4.00) "Approximate starting value: ${"%.2f".format(power)} D" else {
+                val vertex = 0.012 * power
+                val converted = power / (1.0 - vertex)
+                "Approximate vertex-adjusted value: ${"%.2f".format(converted)} D"
+            }
+        }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+        if (result.isNotBlank()) Text(result, color = Ink, fontWeight = FontWeight.SemiBold)
+        Text("Clinical note: this is an educational estimate only. Final contact lens fitting must consider the full prescription, lens design, fit, eye health and professional assessment. Cylinder/axis and multifocal prescriptions need additional evaluation.", color = Muted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit, notice: String, onSubmit: () -> Unit, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Text("Staff Sign In", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("Access your Shawali Optical workspace.", color = Muted)
+        OutlinedTextField(value = email, onValueChange = onEmail, label = { Text("Email address") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(value = password, onValueChange = onPassword, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = onSubmit, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Sign In") }
+        if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
+        TextButton(onClick = onBack) { Text("Back to dashboard", color = GoldDark) }
+    }
+}
+
+@Composable
+private fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
+    NavigationBar(containerColor = White, contentColor = GoldDark) {
+        val items = listOf(AppPage.Dashboard, AppPage.Sales, AppPage.Exams, AppPage.Staff)
+        items.forEach { item ->
+            NavigationBarItem(selected = page == item, onClick = { onSelect(item) }, icon = {
+                Icon(when (item) {
+                    AppPage.Dashboard -> Icons.Default.Dashboard
+                    AppPage.Sales -> Icons.Default.PointOfSale
+                    AppPage.Exams -> Icons.Default.Visibility
+                    else -> Icons.Default.Groups
+                }, contentDescription = item.title)
+            }, label = { Text(item.title, fontSize = 10.sp) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = GoldDark, selectedTextColor = GoldDark, indicatorColor = Color(0xFFF2EBDD), unselectedIconColor = Muted, unselectedTextColor = Muted))
+        }
+    }
+}
