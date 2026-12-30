@@ -64,7 +64,21 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("سجل جديد", color = Color(0xFF98763A), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                         fields.forEach { field ->
-                            OutlinedTextField(value = values[field.key].orEmpty(), onValueChange = { values[field.key] = it }, label = { Text(if (field.required) field.label else "${field.label} (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                            if (field.options.isNotEmpty()) {
+                                var expanded by remember(field.key, collection) { mutableStateOf(false) }
+                                Box(Modifier.fillMaxWidth()) {
+                                    OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(if (values[field.key].isNullOrBlank()) field.label else "${field.label}: ${values[field.key]}")
+                                    }
+                                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 320.dp)) {
+                                        field.options.forEach { option ->
+                                            DropdownMenuItem(text = { Text(option) }, onClick = { values[field.key] = option; expanded = false })
+                                        }
+                                    }
+                                }
+                            } else {
+                                OutlinedTextField(value = values[field.key].orEmpty(), onValueChange = { values[field.key] = it }, label = { Text(if (field.required) field.label else "${field.label} (اختياري)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                            }
                         }
                         Button(onClick = {
                             val missing = fields.firstOrNull { it.required && values[it.key].isNullOrBlank() }
