@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppPage(val title: String) {
-    Dashboard("Dashboard"), Sales("Sales"), Exams("Eye Exams"), Staff("Employees"), Attendance("Attendance"), Lens("Lens Converter"), Encyclopedia("Eye Encyclopedia")
+    Dashboard("Dashboard"), Clients("Clients"), Sales("Sales"), Exams("Eye Exams"), Staff("Employees"), Attendance("Attendance"), Lens("Lens Converter"), Encyclopedia("Eye Encyclopedia")
 }
 
 @Composable
@@ -87,8 +87,9 @@ fun ShawaliApp() {
                 } else {
                     when (page) {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
+                        AppPage.Clients -> RecordsPage("Clients", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email (optional)"), ModuleField("dateOfBirth", "Date of birth (optional)"), ModuleField("notes", "Customer notes")), signedIn = signedInEmail.isNotBlank())
                         AppPage.Sales -> RecordsPage("Sales", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Exams -> RecordsPage("Eye Exams", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightEye", "Right eye prescription (SPH / CYL / AXIS)"), ModuleField("leftEye", "Left eye prescription (SPH / CYL / AXIS)"), ModuleField("pd", "PD"), ModuleField("notes", "Clinical notes")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Exams -> RecordsPage("Eye Exams", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightSph", "Right eye SPH"), ModuleField("rightCyl", "Right eye CYL"), ModuleField("rightAxis", "Right eye AXIS"), ModuleField("leftSph", "Left eye SPH"), ModuleField("leftCyl", "Left eye CYL"), ModuleField("leftAxis", "Left eye AXIS"), ModuleField("add", "ADD (if applicable)"), ModuleField("pd", "PD"), ModuleField("notes", "Clinical notes")), signedIn = signedInEmail.isNotBlank())
                         AppPage.Staff -> RecordsPage("Employees", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
                         AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
@@ -140,6 +141,7 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
             }
         }
         item { Text("WORKSPACE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+        item { FeatureCard("Clients", "Customer profiles and contact details", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
         item { FeatureCard("Sales", "Register sales and track transactions", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
         item { FeatureCard("Eye Exams", "Prescriptions and examination records", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
         item { FeatureCard("Employees", "Staff profiles and permissions", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
@@ -224,11 +226,12 @@ private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: Strin
 @Composable
 private fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
     NavigationBar(containerColor = White, contentColor = GoldDark) {
-        val items = listOf(AppPage.Dashboard, AppPage.Sales, AppPage.Exams, AppPage.Staff)
+        val items = listOf(AppPage.Dashboard, AppPage.Clients, AppPage.Sales, AppPage.Exams)
         items.forEach { item ->
             NavigationBarItem(selected = page == item, onClick = { onSelect(item) }, icon = {
                 Icon(when (item) {
                     AppPage.Dashboard -> Icons.Default.Dashboard
+                    AppPage.Clients -> Icons.Default.People
                     AppPage.Sales -> Icons.Default.PointOfSale
                     AppPage.Exams -> Icons.Default.Visibility
                     else -> Icons.Default.Groups
