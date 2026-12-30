@@ -20,7 +20,7 @@ import java.util.Locale
 internal data class ModuleField(val key: String, val label: String)
 
 @Composable
-internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "Save record", signedIn: Boolean) {
+internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "Save record", signedIn: Boolean, managerOnly: Boolean = false, isManager: Boolean = false) {
     val db = remember { FirebaseFirestore.getInstance() }
     val values = remember(collection) { mutableStateMapOf<String, String>() }
     var records by remember(collection) { mutableStateOf(listOf<Map<String, Any>>()) }
@@ -40,10 +40,10 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
             Text(title, color = Color(0xFF24231F), fontSize = 25.sp, fontWeight = FontWeight.Bold)
             Text("Create and review ${title.lowercase()} records.", color = Color(0xFF827F77), fontSize = 13.sp)
         }
-        if (!signedIn) {
+        if (!signedIn || (managerOnly && !isManager)) {
             item {
                 Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp)) {
-                    Text("Please sign in with an authorized staff account to add records.", modifier = Modifier.padding(14.dp), color = Color(0xFF24231F))
+                    Text("This section requires manager access or an authorized staff sign-in.", modifier = Modifier.padding(14.dp), color = Color(0xFF24231F))
                 }
             }
         } else {
