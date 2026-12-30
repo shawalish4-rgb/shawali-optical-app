@@ -38,7 +38,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
     LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp)) {
         item {
             Text(title, color = Color(0xFF24231F), fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text("Create and review \${title.lowercase()} records.", color = Color(0xFF827F77), fontSize = 13.sp)
+            Text("Create and review ${title.lowercase()} records.", color = Color(0xFF827F77), fontSize = 13.sp)
         }
         if (!signedIn) {
             item {
@@ -56,7 +56,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                         }
                         Button(onClick = {
                             val missing = fields.firstOrNull { values[it.key].isNullOrBlank() }
-                            if (missing != null) notice = "Please enter \${missing.label}."
+                            if (missing != null) notice = "Please enter ${missing.label}."
                             else {
                                 saving = true
                                 val data = mutableMapOf<String, Any>("createdAt" to System.currentTimeMillis(), "createdBy" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "staff"))
@@ -82,7 +82,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     fields.forEach { field ->
                         val value = record[field.key]?.toString().orEmpty()
-                        if (value.isNotBlank()) Text("\${field.label}: $value", color = Color(0xFF24231F), fontSize = 13.sp)
+                        if (value.isNotBlank()) Text("${field.label}: $value", color = Color(0xFF24231F), fontSize = 13.sp)
                     }
                     val timestamp = (record["createdAt"] as? Number)?.toLong()
                     if (timestamp != null) Text(SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(timestamp)), color = Color(0xFF827F77), fontSize = 10.sp)
