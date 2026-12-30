@@ -8,49 +8,51 @@ service cloud.firestore {
       return signedIn() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
-    function role() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-    }
-    function manager() {
-      return hasProfile() && role() == "manager";
-    }
     function staff() {
-      return hasProfile() && (role() == "manager" || role() == "employee");
+      return hasProfile();
     }
 
     match /users/{userId} {
-      allow read: if signedIn() && (request.auth.uid == userId || manager());
-      // Role profiles must be provisioned by an administrator, not self-assigned by clients.
+      allow read: if staff();
+      // User profiles remain provisioned outside the app.
       allow create, update, delete: if false;
     }
 
+    // All authenticated staff accounts have equal access to shared business data.
     match /employees/{employeeId} {
-      allow read, write: if manager();
+      allow read, write: if staff();
     }
 
     match /clients/{clientId} {
-      allow read, create: if staff();
-      allow update, delete: if manager();
+      allow read, write: if staff();
     }
 
     match /sales/{saleId} {
-      allow read, create: if staff();
-      allow update, delete: if manager();
+      allow read, write: if staff();
     }
 
     match /eye_exams/{examId} {
-      allow read, create: if staff();
-      allow update, delete: if manager();
+      allow read, write: if staff();
+    }
+
+    match /inventory/{itemId} {
+      allow read, write: if staff();
+    }
+
+    match /expenses/{expenseId} {
+      allow read, write: if staff();
+    }
+
+    match /payroll/{payrollId} {
+      allow read, write: if staff();
     }
 
     match /attendance/{attendanceId} {
       allow create: if staff() &&
         request.resource.data.userId == request.auth.uid &&
         request.resource.data.type in ["clock_in", "clock_out"] &&
-        request.resource.data.branch in ["Jalal Street", "University College Street", "Al-Nass Roundabout"];
-      allow read: if staff() &&
-        (resource.data.userId == request.auth.uid || manager());
-      allow update, delete: if manager();
+        request.resource.data.branch in ["شارع الجلال", "شارع الكلية الجامعية", "دوار النص"];
+      allow read, write: if staff();
     }
 
     match /{document=**} {
