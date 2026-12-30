@@ -167,56 +167,42 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
 
     DisposableEffect(signedIn, branch) {
         if (!signedIn) {
-            clientCount = null
-            examCount = null
-            salesCount = null
-            salesTotal = null
+            clientCount = null; examCount = null; salesCount = null; salesTotal = null
             onDispose { }
         } else {
             val db = FirebaseFirestore.getInstance()
             val clientsQuery = if (branch == "كل الفروع") db.collection("clients") else db.collection("clients").whereEqualTo("branch", branch)
             val examsQuery = if (branch == "كل الفروع") db.collection("eye_exams") else db.collection("eye_exams").whereEqualTo("branch", branch)
             val salesQuery = if (branch == "كل الفروع") db.collection("sales") else db.collection("sales").whereEqualTo("branch", branch)
-            val clientsListener = clientsQuery.addSnapshotListener { snapshot, _ ->
-                if (snapshot != null) clientCount = snapshot.size()
-            }
-            val examsListener = examsQuery.addSnapshotListener { snapshot, _ ->
-                if (snapshot != null) examCount = snapshot.size()
-            }
-            val salesListener = salesQuery.addSnapshotListener { snapshot, _ ->
-                if (snapshot != null) {
-                    salesCount = snapshot.size()
-                    salesTotal = snapshot.documents.sumOf { doc ->
-                        doc.getString("amount")?.trim()?.replace(",", ".")?.toDoubleOrNull() ?: 0.0
-                    }
-                }
-            }
-            onDispose {
-                clientsListener.remove()
-                examsListener.remove()
-                salesListener.remove()
-            }
+            val a = clientsQuery.addSnapshotListener { snapshot, _ -> if (snapshot != null) clientCount = snapshot.size() }
+            val b = examsQuery.addSnapshotListener { snapshot, _ -> if (snapshot != null) examCount = snapshot.size() }
+            val c = salesQuery.addSnapshotListener { snapshot, _ -> if (snapshot != null) { salesCount = snapshot.size(); salesTotal = snapshot.documents.sumOf { it.getString("amount")?.trim()?.replace(",", ".")?.toDoubleOrNull() ?: 0.0 } } }
+            onDispose { a.remove(); b.remove(); c.remove() }
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 18.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp)) {
         item {
-            Text("أهلاً بعودتك", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text("إدارة شوالي للبصريات", color = Muted, fontSize = 14.sp)
+            Text("SHAWALI OPTICAL", color = GoldDark, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp)
+            Text("أهلاً بعودتك", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text("إدارة متكاملة لمركز شوالي للبصريات", color = Muted, fontSize = 13.sp)
         }
         item {
-            Surface(color = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp)) {
-                    Text("نظرة عامة على الإدارة", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    Spacer(Modifier.height(7.dp))
-                    Text("محلك، بإدارة أنيقة.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(7.dp))
-                    Text("المبيعات • فحوصات النظر • الفريق • الحضور", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+            Surface(color = Ink, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("SHAWALI • PREMIUM OPTICAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                        Text("رؤية أوضح. إدارة أذكى.", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("العملاء، الفحوصات، المبيعات والمنتجات في مكان واحد.", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+                    }
+                    Surface(color = Color(0xFF3A3428), shape = RoundedCornerShape(18.dp)) {
+                        Icon(Icons.Default.Visibility, contentDescription = "شوالي للبصريات", tint = Gold, modifier = Modifier.padding(15.dp).size(38.dp))
+                    }
                 }
             }
         }
         if (signedIn) {
-            item { Text("نظرة عامة مباشرة", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+            item { Text("مؤشرات الفرع • $branch", color = GoldDark, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     MetricCard("العملاء", clientCount?.toString() ?: "—", Modifier.weight(1f))
@@ -225,27 +211,44 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    MetricCard("المبيعات", salesCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("عدد المبيعات", salesCount?.toString() ?: "—", Modifier.weight(1f))
                     MetricCard("إجمالي المبيعات", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
                 }
             }
+            item {
+                Surface(onClick = { onSelect(AppPage.TryOn) }, color = Color(0xFFF0E7D5), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Gold), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(color = GoldDark, shape = RoundedCornerShape(14.dp)) { Icon(Icons.Default.CameraAlt, contentDescription = null, tint = White, modifier = Modifier.padding(13.dp).size(27.dp)) }
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("استوديو تجربة النظارات", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("افتح الكاميرا وجرّب الإطارات على الوجه", color = Muted, fontSize = 11.sp)
+                        }
+                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = GoldDark)
+                    }
+                }
+            }
         }
-        item { Text("مساحة العمل", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+        item { Text("أقسام المركز", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+        item { Text("اختر القسم لفتح مساحة العمل الخاصة به", color = Muted, fontSize = 12.sp) }
         item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
-        item { FeatureCard("المبيعات", "تسجيل المبيعات ومتابعة المعاملات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
-        item { FeatureCard("فحوصات النظر", "الوصفات وسجلات الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
-        if (signedIn) item { FeatureCard("تجربة النظارة بالكاميرا", "للموظفين فقط — تجربة الإطارات على وجه العميل", Icons.Default.CameraAlt) { onSelect(AppPage.TryOn) } }
-        item { FeatureCard("الموظفون", "ملفات الموظفين والصلاحيات", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
-        item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
-        item { FeatureCard("المخزون", "إدارة المنتجات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
-        item { FeatureCard("المصروفات", "تسجيل ومتابعة مصروفات المركز", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
+        item { FeatureCard("المبيعات والفواتير", "المنتجات، الفواتير والمدفوعات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
+        item { FeatureCard("فحوصات النظر والوصفات", "قياسات العين وسجل الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
+        item { FeatureCard("المخزون والمنتجات", "الإطارات والعدسات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
+        item { FeatureCard("العدسات اللاصقة", "متابعة منتجات العدسات اللاصقة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Inventory) } }
+        item { FeatureCard("تحويل مقاس النظارة", "حساب تقديري لمقاس العدسات اللاصقة", Icons.Default.CompareArrows) { onSelect(AppPage.Lens) } }
+        item { FeatureCard("الموظفون والصلاحيات", "ملفات فريق العمل", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
+        item { FeatureCard("الحضور والانصراف", "متابعة دوام فريق العمل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
+        item { FeatureCard("المصروفات", "إدارة المصاريف التشغيلية", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
         item { FeatureCard("الرواتب", "مستحقات الموظفين والمدفوعات", Icons.Default.Payments) { onSelect(AppPage.Payroll) } }
-        item { FeatureCard("تحويل مقاس النظارة إلى عدسات لاصقة", "تحويل قوة وصفة النظارة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
-        item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
-        item { FeatureCard("الإعدادات", "إعدادات الفروع والحساب والتطبيق", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
+        item { FeatureCard("موسوعة العيون", "مرجع تثقيفي لفريق البصريات", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
+        item { FeatureCard("الإعدادات والفروع", "إعدادات مساحة العمل", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
         if (!signedIn) item {
-            Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("سجّل الدخول بحساب الموظف لتفعيل الخصائص المحمية.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
+            Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("مساحة الموظفين", color = GoldDark, fontWeight = FontWeight.Bold)
+                    Text("سجّل الدخول لعرض مؤشرات الفرع وفتح استوديو تجربة النظارات.", color = Ink, fontSize = 12.sp)
+                }
             }
         }
     }
