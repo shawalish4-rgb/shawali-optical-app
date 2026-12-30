@@ -90,10 +90,10 @@ fun ShawaliApp() {
                 } else {
                     when (page) {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
-                        AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email", false), ModuleField("dateOfBirth", "Date of birth", false), ModuleField("notes", "Customer notes", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightSph", "Right eye SPH"), ModuleField("rightCyl", "Right eye CYL", false), ModuleField("rightAxis", "Right eye AXIS", false), ModuleField("leftSph", "Left eye SPH"), ModuleField("leftCyl", "Left eye CYL", false), ModuleField("leftAxis", "Left eye AXIS", false), ModuleField("add", "ADD", false), ModuleField("pd", "PD", false), ModuleField("notes", "Clinical notes", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
+                        AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "الاسم الكامل للعميل"), ModuleField("phone", "رقم الهاتف"), ModuleField("email", "البريد الإلكتروني", false), ModuleField("dateOfBirth", "تاريخ الميلاد", false), ModuleField("notes", "ملاحظات العميل", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "اسم العميل"), ModuleField("item", "المنتج / الخدمة"), ModuleField("amount", "المبلغ"), ModuleField("paymentMethod", "طريقة الدفع")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightSph", "العين اليمنى - القوة الكروية"), ModuleField("rightCyl", "العين اليمنى - الاستجماتيزم", false), ModuleField("rightAxis", "العين اليمنى - المحور", false), ModuleField("leftSph", "العين اليسرى - القوة الكروية"), ModuleField("leftCyl", "العين اليسرى - الاستجماتيزم", false), ModuleField("leftAxis", "العين اليسرى - المحور", false), ModuleField("add", "ADD", false), ModuleField("pd", "PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "اسم الموظف"), ModuleField("email", "البريد الإلكتروني للموظف"), ModuleField("role", "الصلاحية (مدير / موظف)"), ModuleField("phone", "رقم الهاتف")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
                         AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
@@ -185,13 +185,13 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     MetricCard("العملاء", clientCount?.toString() ?: "—", Modifier.weight(1f))
-                    MetricCard("Eye exams", examCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("فحوصات النظر", examCount?.toString() ?: "—", Modifier.weight(1f))
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     MetricCard("المبيعات", salesCount?.toString() ?: "—", Modifier.weight(1f))
-                    MetricCard("Sales total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
+                    MetricCard("إجمالي المبيعات", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
                 }
             }
         }
@@ -248,7 +248,7 @@ private fun PlaceholderPage(title: String, description: String, icon: androidx.c
                 Spacer(Modifier.height(12.dp))
                 Text(description, color = Ink, fontSize = 15.sp)
                 Spacer(Modifier.height(10.dp))
-                Text("Module setup in progress", color = GoldDark, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text("إعداد القسم قيد التنفيذ", color = GoldDark, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             }
         }
     }
@@ -308,7 +308,7 @@ private fun LensConverterPage() {
                     require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
                     require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
                     "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nLEFT EYE: " + convert(ls, lc, la, vd)
-                } catch (e: IllegalArgumentException) { e.message ?: "Check the entered values." }
+                } catch (e: IllegalArgumentException) { e.message ?: "تحقق من القيم المدخلة." }
             }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
         if (result.isNotBlank()) item {
