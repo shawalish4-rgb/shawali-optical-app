@@ -62,7 +62,7 @@ fun ShawaliApp() {
     var password by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     var signedInEmail by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser?.email.orEmpty()) }
-    var role by remember { mutableStateOf("pending") }
+    var role by remember { mutableStateOf("pending") }\n    var selectedBranch by remember { mutableStateOf("شارع الجلال") }
     val auth = remember { FirebaseAuth.getInstance() }
     DisposableEffect(auth.currentUser?.uid) {
         val uid = auth.currentUser?.uid
@@ -84,7 +84,7 @@ fun ShawaliApp() {
             Header(signedInEmail, onLogin = { showLogin = true }, onLogout = {
                 auth.signOut(); signedInEmail = ""; notice = "تم تسجيل الخروج."
             })
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            BranchPicker(selectedBranch, { selectedBranch = it }, signedInEmail.isNotBlank())\n            Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (showLogin) {
                     LoginPanel(email, { email = it }, password, { password = it }, notice, {
                         if (email.isBlank() || password.isBlank()) notice = "أدخل البريد الإلكتروني وكلمة المرور."
@@ -99,7 +99,7 @@ fun ShawaliApp() {
                     }, onBack = { showLogin = false })
                 } else {
                     when (page) {
-                        AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
+                        AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "الاسم الكامل للعميل"), ModuleField("phone", "رقم الهاتف"), ModuleField("email", "البريد الإلكتروني", false), ModuleField("dateOfBirth", "تاريخ الميلاد", false), ModuleField("notes", "ملاحظات العميل", false)), signedIn = signedInEmail.isNotBlank())
                         AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "اسم العميل"), ModuleField("item", "المنتج / الخدمة"), ModuleField("rightPrescription", "مقاس العين اليمنى"), ModuleField("leftPrescription", "مقاس العين اليسرى"), ModuleField("lensType", "نوع عدسات النظارة", options = listOf("عدسات عادية", "مضادة للانعكاس", "بلو كت", "فوتوكروميك", "متعددة البؤر", "تدرجية", "بولي كربونيت", "رفيعة عالية الانكسار", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("paymentMethod", "طريقة الدفع")), signedIn = signedInEmail.isNotBlank())
                         AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightMyopia", "قصر النظر للعين اليمنى (سالب)", false, myopiaOptions()), ModuleField("rightHyperopia", "طول النظر للعين اليمنى (موجب)", false, hyperopiaOptions()), ModuleField("rightCyl", "استجماتيزم العين اليمنى CYL", false, cylinderOptions()), ModuleField("rightAxis", "محور العين اليمنى AXIS", false, axisOptions()), ModuleField("leftMyopia", "قصر النظر للعين اليسرى (سالب)", false, myopiaOptions()), ModuleField("leftHyperopia", "طول النظر للعين اليسرى (موجب)", false, hyperopiaOptions()), ModuleField("leftCyl", "استجماتيزم العين اليسرى CYL", false, cylinderOptions()), ModuleField("leftAxis", "محور العين اليسرى AXIS", false, axisOptions()), ModuleField("add", "إضافة ADD", false), ModuleField("pd", "المسافة بين الحدقتين PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank())
