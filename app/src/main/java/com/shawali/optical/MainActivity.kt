@@ -41,12 +41,12 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppPage(val title: String) {
-    الرئيسية("الرئيسية"), العملاء("العملاء"), المبيعات("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), الحضور والانصراف("الحضور والانصراف"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون")
+    Dashboard("الرئيسية"), Clients("العملاء"), Sales("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), Attendance("الحضور والانصراف"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون")
 }
 
 @Composable
 fun ShawaliApp() {
-    var page by remember { mutableStateOf(AppPage.الرئيسية) }
+    var page by remember { mutableStateOf(AppPage.Dashboard) }
     var showLogin by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -78,7 +78,7 @@ fun ShawaliApp() {
                 if (showLogin) {
                     LoginPanel(email, { email = it }, password, { password = it }, notice, {
                         if (email.isBlank() || password.isBlank()) notice = "أدخل البريد الإلكتروني وكلمة المرور."
-                        else auth.signInWithEmailAndكلمة المرور(email.trim(), password)
+                        else auth.signInWithEmailAndPassword(email.trim(), password)
                             .addOnCompleteListener { task ->
                                 if (task.isSuccessful) {
                                     signedInEmail = auth.currentUser?.email.orEmpty()
@@ -89,12 +89,12 @@ fun ShawaliApp() {
                     }, onBack = { showLogin = false })
                 } else {
                     when (page) {
-                        AppPage.الرئيسية -> الرئيسية(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
-                        AppPage.العملاء -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email", false), ModuleField("dateOfBirth", "Date of birth", false), ModuleField("notes", "Customer notes", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.المبيعات -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
+                        AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email", false), ModuleField("dateOfBirth", "Date of birth", false), ModuleField("notes", "Customer notes", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
                         AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightSph", "Right eye SPH"), ModuleField("rightCyl", "Right eye CYL", false), ModuleField("rightAxis", "Right eye AXIS", false), ModuleField("leftSph", "Left eye SPH"), ModuleField("leftCyl", "Left eye CYL", false), ModuleField("leftAxis", "Left eye AXIS", false), ModuleField("add", "ADD", false), ModuleField("pd", "PD", false), ModuleField("notes", "Clinical notes", false)), signedIn = signedInEmail.isNotBlank())
                         AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
-                        AppPage.الحضور والانصراف -> الحضور والانصرافPage(signedIn = signedInEmail.isNotBlank())
+                        AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
                     }
@@ -127,7 +127,7 @@ private fun Header(email: String, onLogin: () -> Unit, onLogout: () -> Unit) {
 }
 
 @Composable
-private fun الرئيسية(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
+private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
     var clientCount by remember { mutableStateOf<Int?>(null) }
     var examCount by remember { mutableStateOf<Int?>(null) }
     var salesCount by remember { mutableStateOf<Int?>(null) }
@@ -176,7 +176,7 @@ private fun الرئيسية(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
                     Spacer(Modifier.height(7.dp))
                     Text("محلك، بإدارة أنيقة.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(7.dp))
-                    Text("المبيعات  •  Eye exams  •  Team  •  الحضور والانصراف", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+                    Text("المبيعات • فحوصات النظر • الفريق • الحضور", color = Color(0xFFD8D4CB), fontSize = 12.sp)
                 }
             }
         }
@@ -191,16 +191,16 @@ private fun الرئيسية(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     MetricCard("المبيعات", salesCount?.toString() ?: "—", Modifier.weight(1f))
-                    MetricCard("المبيعات total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
+                    MetricCard("Sales total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
                 }
             }
         }
         item { Text("مساحة العمل", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
-        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.العملاء) } }
-        item { FeatureCard("المبيعات", "تسجيل المبيعات ومتابعة المعاملات", Icons.Default.PointOfSale) { onSelect(AppPage.المبيعات) } }
+        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
+        item { FeatureCard("المبيعات", "تسجيل المبيعات ومتابعة المعاملات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
         item { FeatureCard("فحوصات النظر", "الوصفات وسجلات الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
         item { FeatureCard("الموظفون", "ملفات الموظفين والصلاحيات", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
-        item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.الحضور والانصراف) } }
+        item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
         item { FeatureCard("تحويل مقاس النظارة إلى عدسات لاصقة", "تحويل قوة وصفة النظارة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
         item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
         if (!signedIn) item {
@@ -307,7 +307,7 @@ private fun LensConverterPage() {
                     require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "أكمل جميع الحقول بأرقام صحيحة. أدخل 0 إذا لم يوجد استجماتيزم." }
                     require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
                     require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
-                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nالعين اليسرى: " + convert(ls, lc, la, vd)
+                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nLEFT EYE: " + convert(ls, lc, la, vd)
                 } catch (e: IllegalArgumentException) { e.message ?: "Check the entered values." }
             }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
@@ -323,12 +323,12 @@ private fun LensConverterPage() {
 }
 
 @Composable
-private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: String, onكلمة المرور: (String) -> Unit, notice: String, onSubmit: () -> Unit, onBack: () -> Unit) {
+private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit, notice: String, onSubmit: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text("تسجيل دخول الموظفين", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text("ادخل إلى مساحة عمل شوالي للبصريات.", color = Muted)
         OutlinedTextField(value = email, onValueChange = onEmail, label = { Text("البريد الإلكتروني") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(value = password, onValueChange = onكلمة المرور, label = { Text("كلمة المرور") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(value = password, onValueChange = onPassword, label = { Text("كلمة المرور") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Button(onClick = onSubmit, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("تسجيل الدخول") }
         if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
         TextButton(onClick = onBack) { Text("العودة إلى الرئيسية", color = GoldDark) }
@@ -338,13 +338,13 @@ private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: Strin
 @Composable
 private fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
     NavigationBar(containerColor = White, contentColor = GoldDark) {
-        val items = listOf(AppPage.الرئيسية, AppPage.العملاء, AppPage.المبيعات, AppPage.Exams)
+        val items = listOf(AppPage.Dashboard, AppPage.Clients, AppPage.Sales, AppPage.Exams)
         items.forEach { item ->
             NavigationBarItem(selected = page == item, onClick = { onSelect(item) }, icon = {
                 Icon(when (item) {
-                    AppPage.الرئيسية -> Icons.Default.الرئيسية
-                    AppPage.العملاء -> Icons.Default.People
-                    AppPage.المبيعات -> Icons.Default.PointOfSale
+                    AppPage.Dashboard -> Icons.Default.Dashboard
+                    AppPage.Clients -> Icons.Default.People
+                    AppPage.Sales -> Icons.Default.PointOfSale
                     AppPage.Exams -> Icons.Default.Visibility
                     else -> Icons.Default.Groups
                 }, contentDescription = item.title)
