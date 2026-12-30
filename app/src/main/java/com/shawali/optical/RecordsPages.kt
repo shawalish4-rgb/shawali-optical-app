@@ -17,7 +17,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-internal data class ModuleField(val key: String, val label: String)
+internal data class ModuleField(val key: String, val label: String, val required: Boolean = true)
 
 @Composable
 internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "Save record", signedIn: Boolean, managerOnly: Boolean = false, isManager: Boolean = false) {
@@ -52,10 +52,10 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("NEW RECORD", color = Color(0xFF98763A), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                         fields.forEach { field ->
-                            OutlinedTextField(value = values[field.key].orEmpty(), onValueChange = { values[field.key] = it }, label = { Text(field.label) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                            OutlinedTextField(value = values[field.key].orEmpty(), onValueChange = { values[field.key] = it }, label = { Text(if (field.required) field.label else "${field.label} (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                         }
                         Button(onClick = {
-                            val missing = fields.firstOrNull { values[it.key].isNullOrBlank() }
+                            val missing = fields.firstOrNull { it.required && values[it.key].isNullOrBlank() }
                             if (missing != null) notice = "Please enter ${missing.label}."
                             else {
                                 saving = true
@@ -100,6 +100,7 @@ internal fun AttendancePage(signedIn: Boolean) {
     var notice by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var branch by remember { mutableStateOf("Jalal Street") }
+    var clockedBranch by remember { mutableStateOf("") }
     val branches = listOf("Jalal Street", "University College Street", "Al-Nass Roundabout")
 
     DisposableEffect(user?.uid) {
@@ -108,6 +109,8 @@ internal fun AttendancePage(signedIn: Boolean) {
             val registration = db.collection("attendance").whereEqualTo("userId", user.uid).limit(30).addSnapshotListener { snapshot, _ ->
                 val latest = snapshot?.documents?.maxByOrNull { it.getLong("timestamp") ?: 0L }
                 status = when (latest?.getString("type")) { "clock_in" -> "Clocked in"; "clock_out" -> "Clocked out"; else -> "Not clocked in" }
+                clockedBranch = if (latest?.getString("type") == "clock_in") latest.getString("branch").orEmpty() else ""
+                if (clockedBranch.isNotBlank()) branch = clockedBranch
             }
             onDispose { registration.remove() }
         }
@@ -124,7 +127,7 @@ internal fun AttendancePage(signedIn: Boolean) {
                 Text("SELECT YOUR BRANCH", color = Color(0xFF98763A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 branches.forEach { item ->
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        RadioButton(selected = branch == item, onClick = { branch = item })
+                        RadioButton(selected = branch == item, enabled = status != "Clocked in", onClick = { branch = item })
                         Text(item, color = Color(0xFF24231F), fontSize = 13.sp)
                     }
                 }
@@ -142,7 +145,7 @@ internal fun AttendancePage(signedIn: Boolean) {
                 }, enabled = signedIn && !busy, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF98763A)), modifier = Modifier.fillMaxWidth()) {
                     Text(if (busy) "Saving..." else if (status == "Clocked in") "Clock Out" else "Clock In")
                 }
-                Text("Choose the branch where you are working. GPS verification is disabled.", color = Color(0xFF827F77), fontSize = 11.sp)
+                Text(if (status == "Clocked in") "You are clocked in at $branch. Clock out from this same branch." else "Choose your working branch. GPS verification is disabled.", color = Color(0xFF827F77), fontSize = 11.sp)
             }
         }
         if (notice.isNotBlank()) Text(notice, color = Color(0xFF98763A), fontSize = 12.sp)
