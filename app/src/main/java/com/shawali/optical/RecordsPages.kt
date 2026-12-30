@@ -26,6 +26,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
     var records by remember(collection) { mutableStateOf(listOf<Map<String, Any>>()) }
     var notice by remember(collection) { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
+    var search by remember(collection) { mutableStateOf("") }
 
     val canReadRecords = signedIn && (!managerOnly || isManager)
     DisposableEffect(collection, canReadRecords, branch) {
@@ -33,7 +34,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
             records = emptyList()
             onDispose { }
         } else {
-            val registration: ListenerRegistration = db.collection(collection).limit(60).addSnapshotListener { snapshot, error ->
+            val registration: ListenerRegistration = db.collection(collection).limit(300).addSnapshotListener { snapshot, error ->
                 if (error != null) notice = error.localizedMessage ?: "تعذر تحميل السجلات."
                 else {
                     records = snapshot?.documents
@@ -101,10 +102,28 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                 }
             }
         }
+        if (collection == "clients" && signedIn) {
+            item {
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    label = { Text("ابحث عن عميل بالاسم أو رقم الهاتف أو البريد") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+        }
         if (notice.isNotBlank()) item { Text(notice, color = Color(0xFF98763A), fontSize = 12.sp) }
-        item { Text("أحدث السجلات", color = Color(0xFF827F77), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
-        if (records.isEmpty()) item { Text("لا توجد سجلات حتى الآن.", color = Color(0xFF827F77), fontSize = 13.sp) }
-        else items(records) { record ->
+        item { Text(if (collection == "clients") "نتائج العملاء" else "أحدث السجلات", color = Color(0xFF827F77), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+        val visibleRecords = if (collection == "clients" && search.isNotBlank()) {
+            records.filter { record ->
+                listOf("name", "phone", "email").any { key ->
+                    record[key]?.toString()?.contains(search.trim(), ignoreCase = true) == true
+                }
+            }
+        } else records
+        if (visibleRecords.isEmpty()) item { Text(if (search.isNotBlank() && collection == "clients") "لا توجد نتائج مطابقة." else "لا توجد سجلات حتى الآن.", color = Color(0xFF827F77), fontSize = 13.sp) }
+        else items(visibleRecords) { record ->
             Surface(color = Color.White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEAE6DD)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("الفرع: ${record["branch"]?.toString() ?: "شارع الجلال"}", color = Color(0xFF98763A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
