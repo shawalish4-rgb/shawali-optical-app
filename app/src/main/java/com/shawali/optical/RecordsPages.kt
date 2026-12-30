@@ -99,6 +99,8 @@ internal fun AttendancePage(signedIn: Boolean) {
     var status by remember { mutableStateOf("Not clocked in") }
     var notice by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var branch by remember { mutableStateOf("Jalal Street") }
+    val branches = listOf("Jalal Street", "University College Street", "Al-Nass Roundabout")
 
     DisposableEffect(user?.uid) {
         if (user == null) onDispose { }
@@ -119,13 +121,20 @@ internal fun AttendancePage(signedIn: Boolean) {
                 Text("CURRENT STATUS", color = Color(0xFF98763A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(status, color = Color(0xFF24231F), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(user?.email ?: "Sign in required", color = Color(0xFF827F77), fontSize = 12.sp)
+                Text("SELECT YOUR BRANCH", color = Color(0xFF98763A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                branches.forEach { item ->
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        RadioButton(selected = branch == item, onClick = { branch = item })
+                        Text(item, color = Color(0xFF24231F), fontSize = 13.sp)
+                    }
+                }
                 Button(onClick = {
                     val account = user
                     if (account == null) notice = "Please sign in first."
                     else {
                         busy = true
                         val type = if (status == "Clocked in") "clock_out" else "clock_in"
-                        db.collection("attendance").add(mapOf("userId" to account.uid, "email" to (account.email ?: ""), "type" to type, "timestamp" to System.currentTimeMillis())).addOnCompleteListener { task ->
+                        db.collection("attendance").add(mapOf("userId" to account.uid, "email" to (account.email ?: ""), "type" to type, "timestamp" to System.currentTimeMillis(), "branch" to branch)).addOnCompleteListener { task ->
                             busy = false
                             notice = if (task.isSuccessful) "Attendance saved." else (task.exception?.localizedMessage ?: "Save failed.")
                         }
@@ -133,7 +142,7 @@ internal fun AttendancePage(signedIn: Boolean) {
                 }, enabled = signedIn && !busy, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF98763A)), modifier = Modifier.fillMaxWidth()) {
                     Text(if (busy) "Saving..." else if (status == "Clocked in") "Clock Out" else "Clock In")
                 }
-                Text("Location verification is not enabled yet; clock-in is not currently restricted to the store.", color = Color(0xFF827F77), fontSize = 11.sp)
+                Text("Choose the branch where you are working. GPS verification is disabled.", color = Color(0xFF827F77), fontSize = 11.sp)
             }
         }
         if (notice.isNotBlank()) Text(notice, color = Color(0xFF98763A), fontSize = 12.sp)
