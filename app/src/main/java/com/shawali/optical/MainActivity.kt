@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
@@ -39,12 +41,12 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppPage(val title: String) {
-    Dashboard("Dashboard"), Clients("Clients"), Sales("Sales"), Exams("Eye Exams"), Staff("Employees"), Attendance("Attendance"), Lens("Lens Converter"), Encyclopedia("Eye Encyclopedia")
+    الرئيسية("الرئيسية"), العملاء("العملاء"), المبيعات("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), الحضور والانصراف("الحضور والانصراف"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون")
 }
 
 @Composable
 fun ShawaliApp() {
-    var page by remember { mutableStateOf(AppPage.Dashboard) }
+    var page by remember { mutableStateOf(AppPage.الرئيسية) }
     var showLogin by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -67,37 +69,39 @@ fun ShawaliApp() {
     }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = GoldDark, background = Paper, surface = White)) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Column(Modifier.fillMaxSize().background(Paper)) {
             Header(signedInEmail, onLogin = { showLogin = true }, onLogout = {
-                auth.signOut(); signedInEmail = ""; notice = "You have signed out."
+                auth.signOut(); signedInEmail = ""; notice = "تم تسجيل الخروج."
             })
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (showLogin) {
                     LoginPanel(email, { email = it }, password, { password = it }, notice, {
-                        if (email.isBlank() || password.isBlank()) notice = "Enter your email and password."
-                        else auth.signInWithEmailAndPassword(email.trim(), password)
+                        if (email.isBlank() || password.isBlank()) notice = "أدخل البريد الإلكتروني وكلمة المرور."
+                        else auth.signInWithEmailAndكلمة المرور(email.trim(), password)
                             .addOnCompleteListener { task ->
                                 if (task.isSuccessful) {
                                     signedInEmail = auth.currentUser?.email.orEmpty()
-                                    notice = "Signed in successfully."
+                                    notice = "تم تسجيل الدخول بنجاح."
                                     showLogin = false
-                                } else notice = task.exception?.localizedMessage ?: "Sign-in failed."
+                                } else notice = task.exception?.localizedMessage ?: "فشل تسجيل الدخول."
                             }
                     }, onBack = { showLogin = false })
                 } else {
                     when (page) {
-                        AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
-                        AppPage.Clients -> RecordsPage("Clients", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email", false), ModuleField("dateOfBirth", "Date of birth", false), ModuleField("notes", "Customer notes", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Sales -> RecordsPage("Sales", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Exams -> RecordsPage("Eye Exams", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightSph", "Right eye SPH"), ModuleField("rightCyl", "Right eye CYL", false), ModuleField("rightAxis", "Right eye AXIS", false), ModuleField("leftSph", "Left eye SPH"), ModuleField("leftCyl", "Left eye CYL", false), ModuleField("leftAxis", "Left eye AXIS", false), ModuleField("add", "ADD", false), ModuleField("pd", "PD", false), ModuleField("notes", "Clinical notes", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Staff -> RecordsPage("Employees", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
-                        AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
+                        AppPage.الرئيسية -> الرئيسية(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank())
+                        AppPage.العملاء -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "Customer full name"), ModuleField("phone", "Phone number"), ModuleField("email", "Email", false), ModuleField("dateOfBirth", "Date of birth", false), ModuleField("notes", "Customer notes", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.المبيعات -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "Customer name"), ModuleField("item", "Item / service"), ModuleField("amount", "Amount"), ModuleField("paymentMethod", "Payment method")), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "Patient name"), ModuleField("rightSph", "Right eye SPH"), ModuleField("rightCyl", "Right eye CYL", false), ModuleField("rightAxis", "Right eye AXIS", false), ModuleField("leftSph", "Left eye SPH"), ModuleField("leftCyl", "Left eye CYL", false), ModuleField("leftAxis", "Left eye AXIS", false), ModuleField("add", "ADD", false), ModuleField("pd", "PD", false), ModuleField("notes", "Clinical notes", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "Employee name"), ModuleField("email", "Employee email"), ModuleField("role", "Role (Manager / Employee)"), ModuleField("phone", "Phone")), signedIn = signedInEmail.isNotBlank(), managerOnly = true, isManager = role == "manager")
+                        AppPage.الحضور والانصراف -> الحضور والانصرافPage(signedIn = signedInEmail.isNotBlank())
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
                     }
                 }
             }
             if (!showLogin) BottomNav(page = page, onSelect = { page = it })
+        }
         }
     }
 }
@@ -111,11 +115,11 @@ private fun Header(email: String, onLogin: () -> Unit, onLogout: () -> Unit) {
                 Text("OPTICAL", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
             }
             if (email.isBlank()) {
-                TextButton(onClick = onLogin) { Text("STAFF LOGIN", color = GoldDark, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = onLogin) { Text("دخول الموظفين", color = GoldDark, fontWeight = FontWeight.Bold) }
             } else {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(email, color = Ink, fontSize = 11.sp)
-                    TextButton(onClick = onLogout, contentPadding = PaddingValues(0.dp)) { Text("Sign out", color = GoldDark, fontSize = 12.sp) }
+                    TextButton(onClick = onLogout, contentPadding = PaddingValues(0.dp)) { Text("تسجيل الخروج", color = GoldDark, fontSize = 12.sp) }
                 }
             }
         }
@@ -123,7 +127,7 @@ private fun Header(email: String, onLogin: () -> Unit, onLogout: () -> Unit) {
 }
 
 @Composable
-private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
+private fun الرئيسية(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
     var clientCount by remember { mutableStateOf<Int?>(null) }
     var examCount by remember { mutableStateOf<Int?>(null) }
     var salesCount by remember { mutableStateOf<Int?>(null) }
@@ -162,46 +166,46 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 18.dp)) {
         item {
-            Text("Welcome back", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text("Shawali Optical Management", color = Muted, fontSize = 14.sp)
+            Text("أهلاً بعودتك", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("إدارة شوالي للبصريات", color = Muted, fontSize = 14.sp)
         }
         item {
             Surface(color = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("MANAGEMENT OVERVIEW", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("نظرة عامة على الإدارة", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(7.dp))
-                    Text("Your store.\\nBeautifully managed.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("محلك، بإدارة أنيقة.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(7.dp))
-                    Text("Sales  •  Eye exams  •  Team  •  Attendance", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+                    Text("المبيعات  •  Eye exams  •  Team  •  الحضور والانصراف", color = Color(0xFFD8D4CB), fontSize = 12.sp)
                 }
             }
         }
         if (signedIn) {
-            item { Text("LIVE OVERVIEW", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+            item { Text("نظرة عامة مباشرة", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    MetricCard("Clients", clientCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("العملاء", clientCount?.toString() ?: "—", Modifier.weight(1f))
                     MetricCard("Eye exams", examCount?.toString() ?: "—", Modifier.weight(1f))
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    MetricCard("Sales", salesCount?.toString() ?: "—", Modifier.weight(1f))
-                    MetricCard("Sales total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
+                    MetricCard("المبيعات", salesCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("المبيعات total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
                 }
             }
         }
-        item { Text("WORKSPACE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
-        item { FeatureCard("Clients", "Customer profiles and contact details", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
-        item { FeatureCard("Sales", "Register sales and track transactions", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
-        item { FeatureCard("Eye Exams", "Prescriptions and examination records", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
-        item { FeatureCard("Employees", "Staff profiles and permissions", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
-        item { FeatureCard("Attendance", "Clock-in and clock-out in store", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
-        item { FeatureCard("Spectacle to Contact Lens", "Convert prescription power", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
-        item { FeatureCard("Eye Encyclopedia", "Vision and eye-care reference", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
+        item { Text("مساحة العمل", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.العملاء) } }
+        item { FeatureCard("المبيعات", "تسجيل المبيعات ومتابعة المعاملات", Icons.Default.PointOfSale) { onSelect(AppPage.المبيعات) } }
+        item { FeatureCard("فحوصات النظر", "الوصفات وسجلات الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
+        item { FeatureCard("الموظفون", "ملفات الموظفين والصلاحيات", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
+        item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.الحضور والانصراف) } }
+        item { FeatureCard("تحويل مقاس النظارة إلى عدسات لاصقة", "تحويل قوة وصفة النظارة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Lens) } }
+        item { FeatureCard("موسوعة العيون", "مرجع النظر والعناية بالعين", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
         if (!signedIn) item {
             Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Sign in with your Firebase staff account to enable protected staff features.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
+                Text("سجّل الدخول بحساب الموظف لتفعيل الخصائص المحمية.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
             }
         }
     }
@@ -266,7 +270,7 @@ private fun LensConverterPage() {
         val d = distanceMm / 1000.0
         fun vertexPower(power: Double): Double {
             val denominator = 1.0 - d * power
-            require(denominator > 0.0) { "Invalid vertex distance for entered power." }
+            require(denominator > 0.0) { "مسافة العدسة غير مناسبة للقوة المدخلة." }
             return power / denominator
         }
         val meridianOne = vertexPower(sph)
@@ -280,32 +284,32 @@ private fun LensConverterPage() {
 
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Text("Spectacle to Contact Lens", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text("Vertex-adjust each principal meridian for both eyes.", color = Muted, fontSize = 13.sp)
+            Text("تحويل مقاس النظارة إلى عدسات لاصقة", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text("تحويل القوة وفق مسافة العدسة لكل محور رئيسي في العينين.", color = Muted, fontSize = 13.sp)
         }
         item {
-            OutlinedTextField(value = vertex, onValueChange = { vertex = it }, label = { Text("Vertex distance (mm)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(value = vertex, onValueChange = { vertex = it }, label = { Text("المسافة بين العدسة والعين (مم)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         }
-        item { Text("RIGHT EYE (OD)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-        item { OutlinedTextField(value = rSph, onValueChange = { rSph = it }, label = { Text("SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = rCyl, onValueChange = { rCyl = it }, label = { Text("CYL (D), enter 0 if none") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = rAxis, onValueChange = { rAxis = it }, label = { Text("AXIS (degrees)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { Text("LEFT EYE (OS)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-        item { OutlinedTextField(value = lSph, onValueChange = { lSph = it }, label = { Text("SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = lCyl, onValueChange = { lCyl = it }, label = { Text("CYL (D), enter 0 if none") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
-        item { OutlinedTextField(value = lAxis, onValueChange = { lAxis = it }, label = { Text("AXIS (degrees)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { Text("العين اليمنى (OD)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+        item { OutlinedTextField(value = rSph, onValueChange = { rSph = it }, label = { Text("القوة الكروية SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = rCyl, onValueChange = { rCyl = it }, label = { Text("الاستجماتيزم CYL (D)، أدخل 0 إن لم يوجد") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = rAxis, onValueChange = { rAxis = it }, label = { Text("المحور (درجة)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { Text("العين اليسرى (OS)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+        item { OutlinedTextField(value = lSph, onValueChange = { lSph = it }, label = { Text("القوة الكروية SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = lCyl, onValueChange = { lCyl = it }, label = { Text("الاستجماتيزم CYL (D)، أدخل 0 إن لم يوجد") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = lAxis, onValueChange = { lAxis = it }, label = { Text("المحور (درجة)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
         item {
             Button(onClick = {
                 val rs = parse(rSph); val rc = parse(rCyl); val ra = parse(rAxis)
                 val ls = parse(lSph); val lc = parse(lCyl); val la = parse(lAxis)
                 val vd = parse(vertex)
                 result = try {
-                    require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "Complete all fields with valid numbers. Enter 0 for no cylinder." }
-                    require(vd in 8.0..16.0) { "Vertex distance must be between 8 and 16 mm." }
-                    require(ra in 0.0..180.0 && la in 0.0..180.0) { "Axis must be between 0 and 180 degrees." }
-                    "RIGHT EYE: " + convert(rs, rc, ra, vd) + "\\nLEFT EYE: " + convert(ls, lc, la, vd)
+                    require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "أكمل جميع الحقول بأرقام صحيحة. أدخل 0 إذا لم يوجد استجماتيزم." }
+                    require(vd in 8.0..16.0) { "يجب أن تكون المسافة بين 8 و16 مم." }
+                    require(ra in 0.0..180.0 && la in 0.0..180.0) { "يجب أن يكون المحور بين 0 و180 درجة." }
+                    "العين اليمنى: " + convert(rs, rc, ra, vd) + "\\nالعين اليسرى: " + convert(ls, lc, la, vd)
                 } catch (e: IllegalArgumentException) { e.message ?: "Check the entered values." }
-            }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Calculate both eyes") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("احسب العينين") }
         }
         if (result.isNotBlank()) item {
             Surface(color = White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) {
@@ -313,34 +317,34 @@ private fun LensConverterPage() {
             }
         }
         item {
-            Text("Clinical limitation: this is a vertex-distance estimate only, not a contact-lens prescription. Toric lens availability, axis rotation, fitting, corneal measurements, tear film, lens material and eye health require professional assessment. Do not dispense lenses from this calculation alone.", color = Muted, fontSize = 12.sp)
+            Text("تنبيه سريري: هذه نتيجة تقديرية لتعديل مسافة العدسة وليست وصفة عدسات لاصقة. يجب تقييم توفر العدسات التوريك ودوران المحور والملاءمة وقياسات القرنية والدموع وصحة العين بواسطة مختص. لا تصرف العدسات اعتماداً على هذا الحساب وحده.", color = Muted, fontSize = 12.sp)
         }
     }
 }
 
 @Composable
-private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit, notice: String, onSubmit: () -> Unit, onBack: () -> Unit) {
+private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: String, onكلمة المرور: (String) -> Unit, notice: String, onSubmit: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Text("Staff Sign In", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("Access your Shawali Optical workspace.", color = Muted)
-        OutlinedTextField(value = email, onValueChange = onEmail, label = { Text("Email address") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(value = password, onValueChange = onPassword, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Button(onClick = onSubmit, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Sign In") }
+        Text("تسجيل دخول الموظفين", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("ادخل إلى مساحة عمل شوالي للبصريات.", color = Muted)
+        OutlinedTextField(value = email, onValueChange = onEmail, label = { Text("البريد الإلكتروني") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(value = password, onValueChange = onكلمة المرور, label = { Text("كلمة المرور") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = onSubmit, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("تسجيل الدخول") }
         if (notice.isNotBlank()) Text(notice, color = Muted, fontSize = 12.sp)
-        TextButton(onClick = onBack) { Text("Back to dashboard", color = GoldDark) }
+        TextButton(onClick = onBack) { Text("العودة إلى الرئيسية", color = GoldDark) }
     }
 }
 
 @Composable
 private fun BottomNav(page: AppPage, onSelect: (AppPage) -> Unit) {
     NavigationBar(containerColor = White, contentColor = GoldDark) {
-        val items = listOf(AppPage.Dashboard, AppPage.Clients, AppPage.Sales, AppPage.Exams)
+        val items = listOf(AppPage.الرئيسية, AppPage.العملاء, AppPage.المبيعات, AppPage.Exams)
         items.forEach { item ->
             NavigationBarItem(selected = page == item, onClick = { onSelect(item) }, icon = {
                 Icon(when (item) {
-                    AppPage.Dashboard -> Icons.Default.Dashboard
-                    AppPage.Clients -> Icons.Default.People
-                    AppPage.Sales -> Icons.Default.PointOfSale
+                    AppPage.الرئيسية -> Icons.Default.الرئيسية
+                    AppPage.العملاء -> Icons.Default.People
+                    AppPage.المبيعات -> Icons.Default.PointOfSale
                     AppPage.Exams -> Icons.Default.Visibility
                     else -> Icons.Default.Groups
                 }, contentDescription = item.title)
