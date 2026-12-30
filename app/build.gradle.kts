@@ -12,8 +12,19 @@ android {
         applicationId = "com.shawali.optical"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+    signingConfigs {
+        getByName("debug")
+    }
+    buildTypes {
+        getByName("release") {
+            // Temporary installable release build signed with the standard debug key.
+            // Replace with a private upload keystore before public distribution.
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
