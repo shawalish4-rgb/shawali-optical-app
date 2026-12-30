@@ -83,7 +83,7 @@ internal fun RecordsPage(title: String, collection: String, fields: List<ModuleF
                         }
                         Button(onClick = {
                             val missing = fields.firstOrNull { it.required && values[it.key].isNullOrBlank() }
-                            if (branch == "كل الفروع") notice = "اختر فرعاً محدداً قبل حفظ السجل."\n                            else if (missing != null) notice = "يرجى إدخال ${missing.label}."
+                            if (branch == "كل الفروع") notice = "اختر فرعاً محدداً قبل حفظ السجل."                            else if (missing != null) notice = "يرجى إدخال ${missing.label}."
                             else {
                                 saving = true
                                 val data = mutableMapOf<String, Any>("createdAt" to System.currentTimeMillis(), "createdBy" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "staff"), "branch" to branch)
