@@ -103,13 +103,13 @@ fun ShawaliApp() {
                     when (page) {
                         AppPage.Dashboard -> Dashboard(onSelect = { page = it }, signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Clients -> RecordsPage("العملاء", "clients", listOf(ModuleField("name", "الاسم الكامل للعميل"), ModuleField("phone", "رقم الهاتف"), ModuleField("email", "البريد الإلكتروني", false), ModuleField("dateOfBirth", "تاريخ الميلاد", false), ModuleField("notes", "ملاحظات العميل", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
-                        AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "اسم العميل"), ModuleField("item", "المنتج / الخدمة"), ModuleField("rightPrescription", "مقاس العين اليمنى"), ModuleField("leftPrescription", "مقاس العين اليسرى"), ModuleField("lensType", "نوع عدسات النظارة", options = listOf("عدسات عادية", "مضادة للانعكاس", "بلو كت", "فوتوكروميك", "متعددة البؤر", "تدرجية", "بولي كربونيت", "رفيعة عالية الانكسار", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("paymentMethod", "طريقة الدفع")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightMyopia", "قصر النظر للعين اليمنى (سالب)", false, myopiaOptions()), ModuleField("rightHyperopia", "طول النظر للعين اليمنى (موجب)", false, hyperopiaOptions()), ModuleField("rightCyl", "استجماتيزم العين اليمنى CYL", false, cylinderOptions()), ModuleField("rightAxis", "محور العين اليمنى AXIS", false, axisOptions()), ModuleField("leftMyopia", "قصر النظر للعين اليسرى (سالب)", false, myopiaOptions()), ModuleField("leftHyperopia", "طول النظر للعين اليسرى (موجب)", false, hyperopiaOptions()), ModuleField("leftCyl", "استجماتيزم العين اليسرى CYL", false, cylinderOptions()), ModuleField("leftAxis", "محور العين اليسرى AXIS", false, axisOptions()), ModuleField("add", "إضافة ADD", false), ModuleField("pd", "المسافة بين الحدقتين PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "اسم الموظف"), ModuleField("email", "البريد الإلكتروني للموظف"), ModuleField("role", "الصلاحية (مدير / موظف)"), ModuleField("phone", "رقم الهاتف")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank())
-                        AppPage.Inventory -> RecordsPage("المخزون", "inventory", listOf(ModuleField("product", "اسم المنتج"), ModuleField("category", "التصنيف", options = listOf("إطارات", "عدسات نظارات", "عدسات لاصقة", "محاليل", "إكسسوارات", "أخرى")), ModuleField("quantity", "الكمية"), ModuleField("purchasePrice", "سعر الشراء"), ModuleField("salePrice", "سعر البيع"), ModuleField("minimumQuantity", "حد التنبيه عند النقص")), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Expenses -> RecordsPage("المصروفات", "expenses", listOf(ModuleField("description", "بيان المصروف"), ModuleField("category", "نوع المصروف", options = listOf("إيجار", "كهرباء ومياه", "مشتريات", "صيانة", "نقل", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("date", "التاريخ"), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank())
-                        AppPage.Payroll -> RecordsPage("الرواتب", "payroll", listOf(ModuleField("employee", "اسم الموظف"), ModuleField("month", "الشهر"), ModuleField("salary", "الراتب المستحق"), ModuleField("paid", "المبلغ المدفوع"), ModuleField("remaining", "المتبقي"), ModuleField("paymentDate", "تاريخ الدفع", false), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank())
+                        AppPage.Sales -> RecordsPage("المبيعات", "sales", listOf(ModuleField("customer", "اسم العميل"), ModuleField("item", "المنتج / الخدمة"), ModuleField("rightPrescription", "مقاس العين اليمنى"), ModuleField("leftPrescription", "مقاس العين اليسرى"), ModuleField("lensType", "نوع عدسات النظارة", options = listOf("عدسات عادية", "مضادة للانعكاس", "بلو كت", "فوتوكروميك", "متعددة البؤر", "تدرجية", "بولي كربونيت", "رفيعة عالية الانكسار", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("paymentMethod", "طريقة الدفع")), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Exams -> RecordsPage("فحوصات النظر", "eye_exams", listOf(ModuleField("patient", "اسم المريض"), ModuleField("rightMyopia", "قصر النظر للعين اليمنى (سالب)", false, myopiaOptions()), ModuleField("rightHyperopia", "طول النظر للعين اليمنى (موجب)", false, hyperopiaOptions()), ModuleField("rightCyl", "استجماتيزم العين اليمنى CYL", false, cylinderOptions()), ModuleField("rightAxis", "محور العين اليمنى AXIS", false, axisOptions()), ModuleField("leftMyopia", "قصر النظر للعين اليسرى (سالب)", false, myopiaOptions()), ModuleField("leftHyperopia", "طول النظر للعين اليسرى (موجب)", false, hyperopiaOptions()), ModuleField("leftCyl", "استجماتيزم العين اليسرى CYL", false, cylinderOptions()), ModuleField("leftAxis", "محور العين اليسرى AXIS", false, axisOptions()), ModuleField("add", "إضافة ADD", false), ModuleField("pd", "المسافة بين الحدقتين PD", false), ModuleField("notes", "ملاحظات الفحص", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Staff -> RecordsPage("الموظفون", "employees", listOf(ModuleField("name", "اسم الموظف"), ModuleField("email", "البريد الإلكتروني للموظف"), ModuleField("role", "الصلاحية (مدير / موظف)"), ModuleField("phone", "رقم الهاتف")), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Attendance -> AttendancePage(signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Inventory -> RecordsPage("المخزون", "inventory", listOf(ModuleField("product", "اسم المنتج"), ModuleField("category", "التصنيف", options = listOf("إطارات", "عدسات نظارات", "عدسات لاصقة", "محاليل", "إكسسوارات", "أخرى")), ModuleField("quantity", "الكمية"), ModuleField("purchasePrice", "سعر الشراء"), ModuleField("salePrice", "سعر البيع"), ModuleField("minimumQuantity", "حد التنبيه عند النقص")), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Expenses -> RecordsPage("المصروفات", "expenses", listOf(ModuleField("description", "بيان المصروف"), ModuleField("category", "نوع المصروف", options = listOf("إيجار", "كهرباء ومياه", "مشتريات", "صيانة", "نقل", "أخرى")), ModuleField("amount", "المبلغ"), ModuleField("date", "التاريخ"), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
+                        AppPage.Payroll -> RecordsPage("الرواتب", "payroll", listOf(ModuleField("employee", "اسم الموظف"), ModuleField("month", "الشهر"), ModuleField("salary", "الراتب المستحق"), ModuleField("paid", "المبلغ المدفوع"), ModuleField("remaining", "المتبقي"), ModuleField("paymentDate", "تاريخ الدفع", false), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
                     }
@@ -162,7 +162,7 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
     var salesCount by remember { mutableStateOf<Int?>(null) }
     var salesTotal by remember { mutableStateOf<Double?>(null) }
 
-    DisposableEffect(signedIn) {
+    DisposableEffect(signedIn, branch) {
         if (!signedIn) {
             clientCount = null
             examCount = null
@@ -171,13 +171,16 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
             onDispose { }
         } else {
             val db = FirebaseFirestore.getInstance()
-            val clientsListener = db.collection("clients").addSnapshotListener { snapshot, _ ->
+            val clientsQuery = if (branch == "كل الفروع") db.collection("clients") else db.collection("clients").whereEqualTo("branch", branch)
+            val examsQuery = if (branch == "كل الفروع") db.collection("eye_exams") else db.collection("eye_exams").whereEqualTo("branch", branch)
+            val salesQuery = if (branch == "كل الفروع") db.collection("sales") else db.collection("sales").whereEqualTo("branch", branch)
+            val clientsListener = clientsQuery.addSnapshotListener { snapshot, _ ->
                 if (snapshot != null) clientCount = snapshot.size()
             }
-            val examsListener = db.collection("eye_exams").addSnapshotListener { snapshot, _ ->
+            val examsListener = examsQuery.addSnapshotListener { snapshot, _ ->
                 if (snapshot != null) examCount = snapshot.size()
             }
-            val salesListener = db.collection("sales").addSnapshotListener { snapshot, _ ->
+            val salesListener = salesQuery.addSnapshotListener { snapshot, _ ->
                 if (snapshot != null) {
                     salesCount = snapshot.size()
                     salesTotal = snapshot.documents.sumOf { doc ->
