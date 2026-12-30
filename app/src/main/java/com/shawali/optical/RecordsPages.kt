@@ -17,7 +17,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-internal data class ModuleField(val key: String, val label: String, val required: Boolean = true)
+internal data class ModuleField(val key: String, val label: String, val required: Boolean = true, val options: List<String> = emptyList())
 
 @Composable
 internal fun RecordsPage(title: String, collection: String, fields: List<ModuleField>, actionLabel: String = "حفظ السجل", signedIn: Boolean, managerOnly: Boolean = false, isManager: Boolean = false) {
