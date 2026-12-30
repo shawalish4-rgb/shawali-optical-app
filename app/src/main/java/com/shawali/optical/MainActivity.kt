@@ -124,6 +124,42 @@ private fun Header(email: String, onLogin: () -> Unit, onLogout: () -> Unit) {
 
 @Composable
 private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
+    var clientCount by remember { mutableStateOf<Int?>(null) }
+    var examCount by remember { mutableStateOf<Int?>(null) }
+    var salesCount by remember { mutableStateOf<Int?>(null) }
+    var salesTotal by remember { mutableStateOf<Double?>(null) }
+
+    DisposableEffect(signedIn) {
+        if (!signedIn) {
+            clientCount = null
+            examCount = null
+            salesCount = null
+            salesTotal = null
+            onDispose { }
+        } else {
+            val db = FirebaseFirestore.getInstance()
+            val clientsListener = db.collection("clients").addSnapshotListener { snapshot, _ ->
+                if (snapshot != null) clientCount = snapshot.size()
+            }
+            val examsListener = db.collection("eye_exams").addSnapshotListener { snapshot, _ ->
+                if (snapshot != null) examCount = snapshot.size()
+            }
+            val salesListener = db.collection("sales").addSnapshotListener { snapshot, _ ->
+                if (snapshot != null) {
+                    salesCount = snapshot.size()
+                    salesTotal = snapshot.documents.sumOf { doc ->
+                        doc.getString("amount")?.trim()?.replace(",", ".")?.toDoubleOrNull() ?: 0.0
+                    }
+                }
+            }
+            onDispose {
+                clientsListener.remove()
+                examsListener.remove()
+                salesListener.remove()
+            }
+        }
+    }
+
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 18.dp)) {
         item {
             Text("Welcome back", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
@@ -134,9 +170,24 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
                 Column(Modifier.padding(20.dp)) {
                     Text("MANAGEMENT OVERVIEW", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Spacer(Modifier.height(7.dp))
-                    Text("Your store.\nBeautifully managed.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("Your store.\\nBeautifully managed.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(7.dp))
                     Text("Sales  •  Eye exams  •  Team  •  Attendance", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+                }
+            }
+        }
+        if (signedIn) {
+            item { Text("LIVE OVERVIEW", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp) }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    MetricCard("Clients", clientCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("Eye exams", examCount?.toString() ?: "—", Modifier.weight(1f))
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    MetricCard("Sales", salesCount?.toString() ?: "—", Modifier.weight(1f))
+                    MetricCard("Sales total", salesTotal?.let { "%.2f".format(it) } ?: "—", Modifier.weight(1f))
                 }
             }
         }
@@ -152,6 +203,16 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean) {
             Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("Sign in with your Firebase staff account to enable protected staff features.", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(14.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(color = White, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = modifier) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(label, color = Muted, fontSize = 11.sp)
+            Text(value, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
