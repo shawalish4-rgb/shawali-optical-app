@@ -28,6 +28,11 @@ service cloud.firestore {
       allow read, write: if manager();
     }
 
+    match /clients/{clientId} {
+      allow read, create: if staff();
+      allow update, delete: if manager();
+    }
+
     match /sales/{saleId} {
       allow read, create: if staff();
       allow update, delete: if manager();
