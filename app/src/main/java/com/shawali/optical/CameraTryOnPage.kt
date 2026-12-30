@@ -40,14 +40,45 @@ internal fun CameraTryOnPage() {
     var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var front by remember { mutableStateOf(true) }
     var face by remember { mutableStateOf<Rect?>(null) }
+    var provider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var previewView by remember { mutableStateOf<PreviewView?>(null) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
     val executor = remember { Executors.newSingleThreadExecutor() }
     val detector = remember { FaceDetection.getClient(FaceDetectorOptions.Builder().setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST).build()) }
-    DisposableEffect(Unit) { onDispose { executor.shutdown(); detector.close() } }
+
+    DisposableEffect(Unit) { onDispose { provider?.unbindAll(); executor.shutdown(); detector.close() } }
+
+    LaunchedEffect(allowed) {
+        if (allowed && provider == null) {
+            val future = ProcessCameraProvider.getInstance(context)
+            future.addListener({ provider = future.get() }, ContextCompat.getMainExecutor(context))
+        }
+    }
+
+    LaunchedEffect(front, allowed, provider, previewView) {
+        val cameraProvider = provider
+        val view = previewView
+        if (allowed && cameraProvider != null && view != null) {
+            val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+            val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+            analysis.setAnalyzer(executor) { proxy ->
+                val media = proxy.image
+                if (media == null) proxy.close() else {
+                    detector.process(InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees))
+                        .addOnSuccessListener(ContextCompat.getMainExecutor(context)) { face = it.firstOrNull()?.boundingBox }
+                        .addOnCompleteListener { proxy.close() }
+                }
+            }
+            try {
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(owner, if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            } catch (_: Exception) { face = null }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFFAF9F6)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("تجربة النظارة بالكاميرا", color = Color(0xFF24231F), style = MaterialTheme.typography.headlineSmall)
-        Text("خاصية متاحة للموظفين فقط.", color = Color(0xFF827F77))
+        Text("استوديو تجربة النظارات", color = Color(0xFF24231F), style = MaterialTheme.typography.headlineSmall)
+        Text("للاستخدام الداخلي بواسطة الموظفين بعد تسجيل الدخول.", color = Color(0xFF827F77))
         if (!allowed) {
             Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -57,25 +88,7 @@ internal fun CameraTryOnPage() {
             }
         } else {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                AndroidView(factory = { ctx ->
-                    val previewView = PreviewView(ctx)
-                    val future = ProcessCameraProvider.getInstance(ctx)
-                    future.addListener({
-                        val provider = future.get()
-                        val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
-                        val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-                        analysis.setAnalyzer(executor) { proxy ->
-                            val media = proxy.image
-                            if (media == null) proxy.close() else {
-                                detector.process(InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees))
-                                    .addOnSuccessListener { face = it.firstOrNull()?.boundingBox }
-                                    .addOnCompleteListener { proxy.close() }
-                            }
-                        }
-                        try { provider.unbindAll(); provider.bindToLifecycle(owner, if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis) } catch (_: Exception) { }
-                    }, ContextCompat.getMainExecutor(ctx))
-                    previewView
-                }, modifier = Modifier.fillMaxSize(), update = {})
+                AndroidView(factory = { ctx -> PreviewView(ctx).also { previewView = it } }, modifier = Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {
                     face?.let {
                         val w = (it.width() / 480f * size.width).coerceIn(size.width * .30f, size.width * .78f)
@@ -90,7 +103,7 @@ internal fun CameraTryOnPage() {
             Button(onClick = { front = !front; face = null }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF98763A))) {
                 Icon(Icons.Default.FlipCameraAndroid, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تبديل الكاميرا")
             }
-            Text("تظهر معاينة إطار ذهبي إرشادي عند اكتشاف الوجه. مكتبة موديلات النظارات المتعددة وربطها بالمخزون تحتاج استكمالاً منفصلاً.", color = Color(0xFF827F77), style = MaterialTheme.typography.bodySmall)
+            Text("تم تفعيل معاينة الكاميرا واكتشاف الوجه وإطار إرشادي ذهبي. محاكاة موديلات النظارات الواقعية فوق الوجه ما زالت بحاجة إلى تطوير إضافي.", color = Color(0xFF827F77), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
