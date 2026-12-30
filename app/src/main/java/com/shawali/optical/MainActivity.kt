@@ -191,22 +191,69 @@ private fun PlaceholderPage(title: String, description: String, icon: androidx.c
 
 @Composable
 private fun LensConverterPage() {
-    var sphere by remember { mutableStateOf("") }
+    var rSph by remember { mutableStateOf("") }
+    var rCyl by remember { mutableStateOf("") }
+    var rAxis by remember { mutableStateOf("") }
+    var lSph by remember { mutableStateOf("") }
+    var lCyl by remember { mutableStateOf("") }
+    var lAxis by remember { mutableStateOf("") }
+    var vertex by remember { mutableStateOf("12") }
     var result by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Spectacle to Contact Lens", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("Enter the spectacle spherical power (SPH).", color = Muted, fontSize = 13.sp)
-        OutlinedTextField(value = sphere, onValueChange = { sphere = it }, label = { Text("Spectacle SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Button(onClick = {
-            val power = sphere.trim().replace(',', '.').toDoubleOrNull()
-            result = if (power == null) "Enter a valid spherical power." else if (kotlin.math.abs(power) < 4.00) "Approximate starting value: ${"%.2f".format(power)} D" else {
-                val vertex = 0.012 * power
-                val converted = power / (1.0 - vertex)
-                "Approximate vertex-adjusted value: ${"%.2f".format(converted)} D"
+
+    fun parse(value: String): Double? = value.trim().replace(',', '.').toDoubleOrNull()
+    fun convert(sph: Double, cyl: Double, axis: Double, distanceMm: Double): String {
+        val d = distanceMm / 1000.0
+        fun vertexPower(power: Double): Double {
+            val denominator = 1.0 - d * power
+            require(denominator > 0.0) { "Invalid vertex distance for entered power." }
+            return power / denominator
+        }
+        val meridianOne = vertexPower(sph)
+        val meridianTwo = vertexPower(sph + cyl)
+        val newSphere = meridianOne
+        val newCylinder = meridianTwo - meridianOne
+        val roundedSphere = kotlin.math.round(newSphere * 4.0) / 4.0
+        val roundedCylinder = kotlin.math.round(newCylinder * 4.0) / 4.0
+        return "SPH ${"%.2f".format(roundedSphere)} D   CYL ${"%.2f".format(roundedCylinder)} D   AXIS ${axis.toInt()}°"
+    }
+
+    LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Text("Spectacle to Contact Lens", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text("Vertex-adjust each principal meridian for both eyes.", color = Muted, fontSize = 13.sp)
+        }
+        item {
+            OutlinedTextField(value = vertex, onValueChange = { vertex = it }, label = { Text("Vertex distance (mm)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        }
+        item { Text("RIGHT EYE (OD)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+        item { OutlinedTextField(value = rSph, onValueChange = { rSph = it }, label = { Text("SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = rCyl, onValueChange = { rCyl = it }, label = { Text("CYL (D), enter 0 if none") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = rAxis, onValueChange = { rAxis = it }, label = { Text("AXIS (degrees)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { Text("LEFT EYE (OS)", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+        item { OutlinedTextField(value = lSph, onValueChange = { lSph = it }, label = { Text("SPH (D)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = lCyl, onValueChange = { lCyl = it }, label = { Text("CYL (D), enter 0 if none") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item { OutlinedTextField(value = lAxis, onValueChange = { lAxis = it }, label = { Text("AXIS (degrees)") }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+        item {
+            Button(onClick = {
+                val rs = parse(rSph); val rc = parse(rCyl); val ra = parse(rAxis)
+                val ls = parse(lSph); val lc = parse(lCyl); val la = parse(lAxis)
+                val vd = parse(vertex)
+                result = try {
+                    require(rs != null && rc != null && ra != null && ls != null && lc != null && la != null && vd != null) { "Complete all fields with valid numbers. Enter 0 for no cylinder." }
+                    require(vd in 8.0..16.0) { "Vertex distance must be between 8 and 16 mm." }
+                    require(ra in 0.0..180.0 && la in 0.0..180.0) { "Axis must be between 0 and 180 degrees." }
+                    "RIGHT EYE: " + convert(rs, rc, ra, vd) + "\\nLEFT EYE: " + convert(ls, lc, la, vd)
+                } catch (e: IllegalArgumentException) { e.message ?: "Check the entered values." }
+            }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Calculate both eyes") }
+        }
+        if (result.isNotBlank()) item {
+            Surface(color = White, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth()) {
+                Text(result, color = Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp))
             }
-        }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark, contentColor = White), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
-        if (result.isNotBlank()) Text(result, color = Ink, fontWeight = FontWeight.SemiBold)
-        Text("Clinical note: this is an educational estimate only. Final contact lens fitting must consider the full prescription, lens design, fit, eye health and professional assessment. Cylinder/axis and multifocal prescriptions need additional evaluation.", color = Muted, fontSize = 12.sp)
+        }
+        item {
+            Text("Clinical limitation: this is a vertex-distance estimate only, not a contact-lens prescription. Toric lens availability, axis rotation, fitting, corneal measurements, tear film, lens material and eye health require professional assessment. Do not dispense lenses from this calculation alone.", color = Muted, fontSize = 12.sp)
+        }
     }
 }
 
