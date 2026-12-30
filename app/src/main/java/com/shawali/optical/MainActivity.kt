@@ -51,7 +51,7 @@ private fun prescriptionCylinderOptions(): List<String> = buildList {
 }
 
 private enum class AppPage(val title: String) {
-    Dashboard("الرئيسية"), Clients("العملاء"), Sales("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), Attendance("الحضور والانصراف"), Inventory("المخزون"), Expenses("المصروفات"), Payroll("الرواتب"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون"), Settings("الإعدادات")
+    Dashboard("الرئيسية"), Clients("العملاء"), Sales("المبيعات"), Exams("فحوصات النظر"), Staff("الموظفون"), Attendance("الحضور والانصراف"), Inventory("المخزون"), Expenses("المصروفات"), Payroll("الرواتب"), Lens("تحويل مقاس العدسات"), Encyclopedia("موسوعة العيون"), TryOn("تجربة النظارة"), Settings("الإعدادات")
 }
 
 @Composable
@@ -112,6 +112,7 @@ fun ShawaliApp() {
                         AppPage.Payroll -> RecordsPage("الرواتب", "payroll", listOf(ModuleField("employee", "اسم الموظف"), ModuleField("month", "الشهر"), ModuleField("salary", "الراتب المستحق"), ModuleField("paid", "المبلغ المدفوع"), ModuleField("remaining", "المتبقي"), ModuleField("paymentDate", "تاريخ الدفع", false), ModuleField("notes", "ملاحظات", false)), signedIn = signedInEmail.isNotBlank(), branch = selectedBranch)
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
+                        AppPage.TryOn -> CameraTryOnPage()
                         AppPage.Settings -> SettingsPage(selectedBranch = selectedBranch, onBranchChange = { selectedBranch = it }, onBack = { page = AppPage.Dashboard })
                     }
                 }
@@ -233,6 +234,7 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
         item { FeatureCard("المبيعات", "تسجيل المبيعات ومتابعة المعاملات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
         item { FeatureCard("فحوصات النظر", "الوصفات وسجلات الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
+        if (signedIn) item { FeatureCard("تجربة النظارة بالكاميرا", "للموظفين فقط — تجربة الإطارات على وجه العميل", Icons.Default.CameraAlt) { onSelect(AppPage.TryOn) } }
         item { FeatureCard("الموظفون", "ملفات الموظفين والصلاحيات", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
         item { FeatureCard("الحضور والانصراف", "تسجيل الحضور والانصراف داخل المحل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
         item { FeatureCard("المخزون", "إدارة المنتجات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
