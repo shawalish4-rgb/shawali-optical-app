@@ -46,7 +46,8 @@ service cloud.firestore {
     match /attendance/{attendanceId} {
       allow create: if staff() &&
         request.resource.data.userId == request.auth.uid &&
-        request.resource.data.type in ["clock_in", "clock_out"];
+        request.resource.data.type in ["clock_in", "clock_out"] &&
+        request.resource.data.branch in ["Jalal Street", "University College Street", "Al-Nass Roundabout"];
       allow read: if staff() &&
         (resource.data.userId == request.auth.uid || manager());
       allow update, delete: if manager();
