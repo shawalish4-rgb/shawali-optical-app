@@ -234,17 +234,42 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         }
         item { Text("أقسام المركز", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
         item { Text("اختر القسم لفتح مساحة العمل الخاصة به", color = Muted, fontSize = 12.sp) }
-        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch, R.drawable.clients) { onSelect(AppPage.Clients) } }
-        item { FeatureCard("المبيعات والفواتير", "المنتجات، الفواتير والمدفوعات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
-        item { FeatureCard("فحوصات النظر والوصفات", "قياسات العين وسجل الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
-        item { FeatureCard("المخزون والمنتجات", "الإطارات والعدسات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
-        item { FeatureCard("العدسات اللاصقة", "متابعة منتجات العدسات اللاصقة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Inventory) } }
-        item { FeatureCard("تحويل مقاس النظارة", "حساب تقديري لمقاس العدسات اللاصقة", Icons.Default.CompareArrows) { onSelect(AppPage.Lens) } }
-        item { FeatureCard("الموظفون والصلاحيات", "ملفات فريق العمل", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
-        item { FeatureCard("الحضور والانصراف", "متابعة دوام فريق العمل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
-        item { FeatureCard("المصروفات", "إدارة المصاريف التشغيلية", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
-        item { FeatureCard("الرواتب", "مستحقات الموظفين والمدفوعات", Icons.Default.Payments) { onSelect(AppPage.Payroll) } }
-        item { FeatureCard("موسوعة العيون", "مرجع تثقيفي لفريق البصريات", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("المبيعات", Icons.Default.PointOfSale, Modifier.weight(1f)) { onSelect(AppPage.Sales) }
+                FeatureSquare("فحوصات النظر", Icons.Default.Visibility, Modifier.weight(1f)) { onSelect(AppPage.Exams) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("العدسات اللاصقة", Icons.Default.RemoveRedEye, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+                FeatureSquare("النظارات", Icons.Default.AutoAwesome, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("تحويل المقاس", Icons.Default.CompareArrows, Modifier.weight(1f)) { onSelect(AppPage.Lens) }
+                FeatureSquare("المخزون", Icons.Default.Inventory2, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("شؤون الموظفين", Icons.Default.Groups, Modifier.weight(1f)) { onSelect(AppPage.Staff) }
+                FeatureSquare("العملاء", Icons.Default.PersonSearch, Modifier.weight(1f)) { onSelect(AppPage.Clients) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("الحضور والانصراف", Icons.Default.Schedule, Modifier.weight(1f)) { onSelect(AppPage.Attendance) }
+                FeatureSquare("المصروفات", Icons.Default.ReceiptLong, Modifier.weight(1f)) { onSelect(AppPage.Expenses) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureSquare("الرواتب", Icons.Default.Payments, Modifier.weight(1f)) { onSelect(AppPage.Payroll) }
+                FeatureSquare("موسوعة العيون", Icons.Default.MenuBook, Modifier.weight(1f)) { onSelect(AppPage.Encyclopedia) }
+            }
+        }
         item { FeatureCard("الإعدادات والفروع", "إعدادات مساحة العمل", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
         if (!signedIn) item {
             Surface(color = Color(0xFFF1EBDD), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
@@ -253,6 +278,28 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
                     Text("سجّل الدخول لعرض مؤشرات الفرع وفتح استوديو تجربة النظارات.", color = Ink, fontSize = 12.sp)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FeatureSquare(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        color = Color(0xFFFFFEFB),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.4.dp, Gold),
+        shadowElevation = 4.dp,
+        modifier = modifier.aspectRatio(1f)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(42.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
