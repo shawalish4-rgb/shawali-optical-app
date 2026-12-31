@@ -266,18 +266,60 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
 
 @Composable
 private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = White, shape = RoundedCornerShape(19.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8E0D0)), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(color = Color(0xFFF4EBDD), shape = RoundedCornerShape(15.dp)) {
-                Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.padding(13.dp).size(27.dp))
+    Surface(
+        onClick = onClick,
+        color = White,
+        shape = RoundedCornerShape(23.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9E0CF)),
+        shadowElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // A dedicated illustrated icon tile for every section, using its own meaningful symbol.
+            Box(
+                modifier = Modifier.size(66.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    color = Color(0xFFF5EEDF),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {}
+                Surface(
+                    color = Color(0xFFE9D9B8),
+                    shape = RoundedCornerShape(15.dp),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(29.dp))
+                    }
+                }
+                Surface(
+                    color = Gold,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.size(8.dp).align(Alignment.TopEnd)
+                ) {}
             }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(subtitle, color = Muted, fontSize = 11.sp)
+            Spacer(Modifier.width(15.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                Text("فتح القسم", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 10.sp)
             }
-            Surface(color = Color(0xFFFAF7F0), shape = RoundedCornerShape(50)) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = "فتح القسم", tint = GoldDark, modifier = Modifier.padding(7.dp).size(18.dp))
+            Surface(
+                color = Color(0xFFFAF7F0),
+                shape = RoundedCornerShape(13.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEDE4D4))
+            ) {
+                Icon(
+                    Icons.Default.ChevronLeft,
+                    contentDescription = "فتح $title",
+                    tint = GoldDark,
+                    modifier = Modifier.padding(8.dp).size(19.dp)
+                )
             }
         }
     }
