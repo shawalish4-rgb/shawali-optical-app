@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.LayoutDirection
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -231,7 +234,7 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         }
         item { Text("أقسام المركز", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
         item { Text("اختر القسم لفتح مساحة العمل الخاصة به", color = Muted, fontSize = 12.sp) }
-        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
+        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch, R.drawable.clients) { onSelect(AppPage.Clients) } }
         item { FeatureCard("المبيعات والفواتير", "المنتجات، الفواتير والمدفوعات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
         item { FeatureCard("فحوصات النظر والوصفات", "قياسات العين وسجل الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
         item { FeatureCard("المخزون والمنتجات", "الإطارات والعدسات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
@@ -265,7 +268,7 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, imageRes: Int = 0, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         color = White,
@@ -294,7 +297,11 @@ private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(29.dp))
+                        if (imageRes != 0) {
+                            Image(painter = painterResource(imageRes), contentDescription = title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        } else {
+                            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(29.dp))
+                        }
                     }
                 }
                 Surface(
