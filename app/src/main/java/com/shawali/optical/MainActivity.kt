@@ -192,15 +192,15 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
             Text("إدارة متكاملة لمركز شوالي للبصريات", color = Muted, fontSize = 13.sp)
         }
         item {
-            Surface(color = Ink, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text("SHAWALI • PREMIUM OPTICAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-                        Text("رؤية أوضح. إدارة أذكى.", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Text("العملاء، الفحوصات، المبيعات والمنتجات في مكان واحد.", color = Color(0xFFD8D4CB), fontSize = 12.sp)
+            Surface(color = Ink, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 19.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("SHAWALI OPTICAL  /  MANAGEMENT", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.25.sp)
+                        Text("رؤية أوضح. إدارة أذكى.", color = White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text("كل تفاصيل مركزك، بتنظيم يليق باسم شوالي.", color = Color(0xFFD8D4CB), fontSize = 12.sp)
                     }
-                    Surface(color = Color(0xFF3A3428), shape = RoundedCornerShape(18.dp)) {
-                        Icon(Icons.Default.Visibility, contentDescription = "شوالي للبصريات", tint = Gold, modifier = Modifier.padding(15.dp).size(38.dp))
+                    Surface(color = Color(0xFF393326), shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Default.Visibility, contentDescription = "شوالي للبصريات", tint = Gold, modifier = Modifier.padding(12.dp).size(27.dp))
                     }
                 }
             }
@@ -287,20 +287,27 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
 private fun FeatureSquare(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        color = Color(0xFFFFFEFB),
-        shape = RoundedCornerShape(22.dp),
-        border = androidx.compose.foundation.BorderStroke(1.4.dp, Gold),
-        shadowElevation = 4.dp,
-        modifier = modifier.aspectRatio(1f)
+        color = White,
+        shape = RoundedCornerShape(18.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Line),
+        shadowElevation = 2.dp,
+        modifier = modifier.heightIn(min = 112.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.height(7.dp))
-            Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Surface(
+                color = Color(0xFFF5F0E6),
+                shape = RoundedCornerShape(13.dp),
+                modifier = Modifier.size(42.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(23.dp))
+                }
+            }
+            Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
