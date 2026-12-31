@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 jobs:
@@ -28,10 +28,21 @@ jobs:
       - name: Build release APK
         run: gradle --no-daemon assembleRelease
 
-      - name: Upload release APK
+      - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: shawali-optical-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Shawali Optical - Latest APK
+          body: Latest automatically built Android APK from the main branch.
+          target_commitish: ${{ github.sha }}
+          files: app/build/outputs/apk/release/*.apk
+          overwrite_files: true
+          make_latest: true
