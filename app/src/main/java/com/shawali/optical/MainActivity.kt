@@ -116,7 +116,7 @@ fun ShawaliApp() {
                         AppPage.Lens -> LensConverterPage()
                         AppPage.Encyclopedia -> EncyclopediaPage()
                         AppPage.TryOn -> CameraTryOnPage()
-                        AppPage.Settings -> SettingsPage(selectedBranch = selectedBranch, onBranchChange = { selectedBranch = it }, onBack = { page = AppPage.Dashboard })
+                        AppPage.Settings -> SettingsPage(selectedBranch = selectedBranch, onBranchChange = { selectedBranch = it }, onBack = { page = AppPage.Dashboard }, onLogout = { auth.signOut(); signedInEmail = ""; page = AppPage.Dashboard; notice = "تم تسجيل الخروج." })
                     }
                 }
             }
@@ -149,19 +149,14 @@ private fun Header(email: String, onLogin: () -> Unit, onSettings: () -> Unit, o
                 Image(
                     painter = painterResource(R.drawable.shawali_logo),
                     contentDescription = "شعار شوالي للبصريات",
-                    modifier = Modifier.width(116.dp).height(86.dp),
+                    modifier = Modifier.width(104.dp).height(58.dp),
                     contentScale = ContentScale.Fit
                 )
-                Text("المدير العام", color = GoldDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("أخصائي البصريات: علاء الدين محمد شوالي", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             }
             if (email.isBlank()) {
                 TextButton(onClick = onLogin) { Text("دخول الموظفين", color = GoldDark, fontWeight = FontWeight.Bold) }
             } else {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(email, color = Ink, fontSize = 11.sp)
-                    TextButton(onClick = onLogout, contentPadding = PaddingValues(0.dp)) { Text("تسجيل الخروج", color = GoldDark, fontSize = 12.sp) }
-                }
+                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = GoldDark, modifier = Modifier.size(21.dp)) }
             }
         }
     }
@@ -303,8 +298,8 @@ private fun FeatureSquare(title: String, icon: androidx.compose.ui.graphics.vect
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(42.dp))
-            Spacer(Modifier.height(12.dp))
+            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.height(7.dp))
             Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
@@ -336,7 +331,7 @@ private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.
         ) {
             // A dedicated illustrated icon tile for every section, using its own meaningful symbol.
             Box(
-                modifier = Modifier.size(66.dp),
+                modifier = Modifier.size(50.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
@@ -347,13 +342,13 @@ private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.
                 Surface(
                     color = Color(0xFFE9D9B8),
                     shape = RoundedCornerShape(15.dp),
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(36.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (imageRes != 0) {
                             Image(painter = painterResource(imageRes), contentDescription = title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         } else {
-                            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(29.dp))
+                            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(22.dp))
                         }
                     }
                 }
@@ -498,7 +493,7 @@ private fun LoginPanel(email: String, onEmail: (String) -> Unit, password: Strin
 }
 
 @Composable
-private fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Unit, onBack: () -> Unit) {
+private fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Unit, onBack: () -> Unit, onLogout: () -> Unit) {
     val branches = listOf("شارع الجلال", "شارع الكلية الجامعية", "دوار النص", "كل الفروع")
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp)) {
         item { Text("الإعدادات", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold); Text("تحكم بمساحة عمل شوالي للبصريات", color = Muted, fontSize = 13.sp) }
@@ -510,6 +505,7 @@ private fun SettingsPage(selectedBranch: String, onBranchChange: (String) -> Uni
         item { Text("معلومات التطبيق", color = GoldDark, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
         item { SettingsInfoRow(Icons.Default.Business, "اسم المركز", "SHAWALI OPTICAL") }
         item { SettingsInfoRow(Icons.Default.Security, "الوصول", "حسابات الموظفين المسجلة") }
+        item { OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Logout, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تسجيل الخروج") } }
         item { OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.ArrowForward, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("العودة للرئيسية") } }
     }
 }
