@@ -66,7 +66,7 @@ fun ShawaliApp() {
     var notice by remember { mutableStateOf("") }
     var signedInEmail by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser?.email.orEmpty()) }
     var role by remember { mutableStateOf("pending") }
-    var selectedBranch by remember { mutableStateOf("شارع الجلال") }
+    var selectedBranch by remember { mutableStateOf("فرع شارع جلال") }
     val auth = remember { FirebaseAuth.getInstance() }
     DisposableEffect(auth.currentUser?.uid) {
         val uid = auth.currentUser?.uid
@@ -129,10 +129,10 @@ fun ShawaliApp() {
 @Composable
 private fun BranchPicker(selected: String, onSelect: (String) -> Unit, signedIn: Boolean) {
     var expanded by remember { mutableStateOf(false) }
-    val branches = listOf("شارع الجلال", "شارع الكلية الجامعية", "دوار النص", "كل الفروع")
+    val branches = listOf("فرع شارع جلال", "فرع الأقصى", "فرع النص", "كل الفروع")
     if (signedIn) {
-        Box(Modifier.fillMaxWidth().background(White).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) { Text("الفرع: $selected") }
+        Box(Modifier.fillMaxWidth().background(White).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterEnd) {
+            OutlinedButton(onClick = { expanded = true }) { Icon(Icons.Default.Store, contentDescription = null, tint = GoldDark); Spacer(Modifier.width(6.dp)); Text(selected); Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = GoldDark) }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 branches.forEach { item -> DropdownMenuItem(text = { Text(item) }, onClick = { onSelect(item); expanded = false }) }
             }
