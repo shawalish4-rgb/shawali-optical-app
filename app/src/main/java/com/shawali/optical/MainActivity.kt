@@ -17,6 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.google.firebase.FirebaseApp
@@ -231,15 +234,15 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         }
         item { Text("أقسام المركز", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
         item { Text("اختر القسم لفتح مساحة العمل الخاصة به", color = Muted, fontSize = 12.sp) }
-        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch) { onSelect(AppPage.Clients) } }
-        item { FeatureCard("المبيعات والفواتير", "المنتجات، الفواتير والمدفوعات", Icons.Default.PointOfSale) { onSelect(AppPage.Sales) } }
-        item { FeatureCard("فحوصات النظر والوصفات", "قياسات العين وسجل الفحص", Icons.Default.Visibility) { onSelect(AppPage.Exams) } }
-        item { FeatureCard("المخزون والمنتجات", "الإطارات والعدسات والكميات والأسعار", Icons.Default.Inventory2) { onSelect(AppPage.Inventory) } }
-        item { FeatureCard("العدسات اللاصقة", "متابعة منتجات العدسات اللاصقة", Icons.Default.RemoveRedEye) { onSelect(AppPage.Inventory) } }
-        item { FeatureCard("تحويل مقاس النظارة", "حساب تقديري لمقاس العدسات اللاصقة", Icons.Default.CompareArrows) { onSelect(AppPage.Lens) } }
-        item { FeatureCard("الموظفون والصلاحيات", "ملفات فريق العمل", Icons.Default.Groups) { onSelect(AppPage.Staff) } }
+        item { FeatureCard("العملاء", "ملفات العملاء وبيانات التواصل", Icons.Default.PersonSearch, R.drawable.clients) { onSelect(AppPage.Clients) } }
+        item { FeatureCard("المبيعات والفواتير", "المنتجات، الفواتير والمدفوعات", Icons.Default.PointOfSale, R.drawable.sales) { onSelect(AppPage.Sales) } }
+        item { FeatureCard("فحوصات النظر والوصفات", "قياسات العين وسجل الفحص", Icons.Default.Visibility, R.drawable.eye_exams) { onSelect(AppPage.Exams) } }
+        item { FeatureCard("المخزون والمنتجات", "الإطارات والعدسات والكميات والأسعار", Icons.Default.Inventory2, R.drawable.inventory) { onSelect(AppPage.Inventory) } }
+        item { FeatureCard("العدسات اللاصقة", "متابعة منتجات العدسات اللاصقة", Icons.Default.RemoveRedEye, R.drawable.contact_lenses) { onSelect(AppPage.Inventory) } }
+        item { FeatureCard("تحويل مقاس النظارة", "حساب تقديري لمقاس العدسات اللاصقة", Icons.Default.CompareArrows, R.drawable.lens_conversion) { onSelect(AppPage.Lens) } }
+        item { FeatureCard("الموظفون والصلاحيات", "ملفات فريق العمل", Icons.Default.Groups, R.drawable.staff) { onSelect(AppPage.Staff) } }
         item { FeatureCard("الحضور والانصراف", "متابعة دوام فريق العمل", Icons.Default.Schedule) { onSelect(AppPage.Attendance) } }
-        item { FeatureCard("المصروفات", "إدارة المصاريف التشغيلية", Icons.Default.ReceiptLong) { onSelect(AppPage.Expenses) } }
+        item { FeatureCard("المصروفات", "إدارة المصاريف التشغيلية", Icons.Default.ReceiptLong, R.drawable.reports) { onSelect(AppPage.Expenses) } }
         item { FeatureCard("الرواتب", "مستحقات الموظفين والمدفوعات", Icons.Default.Payments) { onSelect(AppPage.Payroll) } }
         item { FeatureCard("موسوعة العيون", "مرجع تثقيفي لفريق البصريات", Icons.Default.MenuBook) { onSelect(AppPage.Encyclopedia) } }
         item { FeatureCard("الإعدادات والفروع", "إعدادات مساحة العمل", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
@@ -265,7 +268,7 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, imageRes: Int = 0, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         color = White,
@@ -278,30 +281,25 @@ private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // A dedicated illustrated icon tile for every section, using its own meaningful symbol.
-            Box(
-                modifier = Modifier.size(66.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            if (imageRes != 0) {
                 Surface(
-                    color = Color(0xFFF5EEDF),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {}
-                Surface(
-                    color = Color(0xFFE9D9B8),
-                    shape = RoundedCornerShape(15.dp),
-                    modifier = Modifier.size(48.dp)
+                    shape = RoundedCornerShape(17.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9D9B8)),
+                    modifier = Modifier.width(104.dp).height(92.dp)
                 ) {
+                    Image(
+                        painter = painterResource(id = imageRes),
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            } else {
+                Surface(color = Color(0xFFF5EEDF), shape = RoundedCornerShape(17.dp), modifier = Modifier.size(66.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(29.dp))
                     }
                 }
-                Surface(
-                    color = Gold,
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier.size(8.dp).align(Alignment.TopEnd)
-                ) {}
             }
             Spacer(Modifier.width(15.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
