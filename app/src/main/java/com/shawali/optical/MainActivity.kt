@@ -148,6 +148,8 @@ private fun Header(email: String, onLogin: () -> Unit, onSettings: () -> Unit, o
             Column(Modifier.weight(1f)) {
                 Text("SHAWALI", color = GoldDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("OPTICAL", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text("المدير العام", color = GoldDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("أخصائي البصريات: علاء الدين محمد شوالي", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             }
             if (email.isBlank()) {
                 TextButton(onClick = onLogin) { Text("دخول الموظفين", color = GoldDark, fontWeight = FontWeight.Bold) }
