@@ -145,9 +145,13 @@ private fun Header(email: String, onLogin: () -> Unit, onSettings: () -> Unit, o
     Surface(color = White, shadowElevation = 2.dp) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             if (showBack) { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = GoldDark) } }
-            Column(Modifier.weight(1f)) {
-                Text("SHAWALI", color = GoldDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                Text("OPTICAL", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                Image(
+                    painter = painterResource(R.drawable.shawali_logo),
+                    contentDescription = "شعار شوالي للبصريات",
+                    modifier = Modifier.width(116.dp).height(86.dp),
+                    contentScale = ContentScale.Fit
+                )
                 Text("المدير العام", color = GoldDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text("أخصائي البصريات: علاء الدين محمد شوالي", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             }
