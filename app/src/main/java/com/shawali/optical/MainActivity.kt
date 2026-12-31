@@ -236,39 +236,31 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
         item { Text("أقسام المركز", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
         item { Text("اختر القسم لفتح مساحة العمل الخاصة به", color = Muted, fontSize = 12.sp) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("المبيعات", Icons.Default.PointOfSale, Modifier.weight(1f)) { onSelect(AppPage.Sales) }
-                FeatureSquare("فحوصات النظر", Icons.Default.Visibility, Modifier.weight(1f)) { onSelect(AppPage.Exams) }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("العدسات اللاصقة", Icons.Default.RemoveRedEye, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
-                FeatureSquare("النظارات", Icons.Default.AutoAwesome, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("تحويل المقاس", Icons.Default.CompareArrows, Modifier.weight(1f)) { onSelect(AppPage.Lens) }
-                FeatureSquare("المخزون", Icons.Default.Inventory2, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("شؤون الموظفين", Icons.Default.Groups, Modifier.weight(1f)) { onSelect(AppPage.Staff) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FeatureSquare("العملاء", Icons.Default.PersonSearch, Modifier.weight(1f)) { onSelect(AppPage.Clients) }
+                FeatureSquare("فحوصات النظر", Icons.Default.Visibility, Modifier.weight(1f)) { onSelect(AppPage.Exams) }
+                FeatureSquare("المبيعات", Icons.Default.PointOfSale, Modifier.weight(1f)) { onSelect(AppPage.Sales) }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("الحضور والانصراف", Icons.Default.Schedule, Modifier.weight(1f)) { onSelect(AppPage.Attendance) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FeatureSquare("المخزون", Icons.Default.Inventory2, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+                FeatureSquare("النظارات", Icons.Default.AutoAwesome, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+                FeatureSquare("العدسات اللاصقة", Icons.Default.RemoveRedEye, Modifier.weight(1f)) { onSelect(AppPage.Inventory) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FeatureSquare("المصروفات", Icons.Default.ReceiptLong, Modifier.weight(1f)) { onSelect(AppPage.Expenses) }
+                FeatureSquare("الحضور والانصراف", Icons.Default.Schedule, Modifier.weight(1f)) { onSelect(AppPage.Attendance) }
+                FeatureSquare("شؤون الموظفين", Icons.Default.Groups, Modifier.weight(1f)) { onSelect(AppPage.Staff) }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureSquare("الرواتب", Icons.Default.Payments, Modifier.weight(1f)) { onSelect(AppPage.Payroll) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FeatureSquare("موسوعة العيون", Icons.Default.MenuBook, Modifier.weight(1f)) { onSelect(AppPage.Encyclopedia) }
+                FeatureSquare("الرواتب", Icons.Default.Payments, Modifier.weight(1f)) { onSelect(AppPage.Payroll) }
+                FeatureSquare("تحويل المقاس", Icons.Default.CompareArrows, Modifier.weight(1f)) { onSelect(AppPage.Lens) }
             }
         }
         item { FeatureCard("الإعدادات والفروع", "إعدادات مساحة العمل", Icons.Default.Settings) { onSelect(AppPage.Settings) } }
@@ -287,27 +279,20 @@ private fun Dashboard(onSelect: (AppPage) -> Unit, signedIn: Boolean, branch: St
 private fun FeatureSquare(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        color = White,
-        shape = RoundedCornerShape(18.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Line),
-        shadowElevation = 2.dp,
-        modifier = modifier.heightIn(min = 112.dp)
+        color = Color(0xFFFFFEFC),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8D9B8)),
+        shadowElevation = 3.dp,
+        modifier = modifier.aspectRatio(1f)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            verticalArrangement = Arrangement.Center
         ) {
-            Surface(
-                color = Color(0xFFF5F0E6),
-                shape = RoundedCornerShape(13.dp),
-                modifier = Modifier.size(42.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(23.dp))
-                }
-            }
-            Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Icon(icon, contentDescription = title, tint = GoldDark, modifier = Modifier.size(37.dp))
+            Spacer(Modifier.height(11.dp))
+            Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
